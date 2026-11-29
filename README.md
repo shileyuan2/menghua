@@ -2,11 +2,11 @@
 
 一个只在本机运行的睡眠声音记录 App：整夜监听、自动抓取梦话与鼾声/咳嗽/磨牙等声音、生成睡眠评分与趋势。所有音频与数据保存在手机私有目录，不上传服务器。
 
-当前版本：**1.2.1**（versionCode 4）
+当前版本：**1.3.0**（versionCode 5）
 
 ## 直接安装
 
-安装包：`梦话-1.2.1.apk`（Debug 签名，可直接覆盖安装到 1.0.0 / 1.1.0 / 1.2.0 上，数据保留）
+安装包：`梦话-1.3.0.apk`（Debug 签名，可直接覆盖安装到 1.0.0 / 1.1.0 / 1.2.0 / 1.2.1 上，数据保留）
 
 要求：Android 8.0（API 26）及以上，需要麦克风。
 
@@ -18,6 +18,14 @@
 4. 早上点「结束监测」，自动生成报告。
 
 > 自动熄屏用的是 Android 官方的“设备管理 · 强制锁屏”能力。普通应用没有系统权限直接熄屏，必须由你手动激活一次；只申请锁屏策略，不会清除数据、不会修改密码，可随时在系统设置里取消。
+
+## 数据保留（升级不丢）
+
+- 覆盖安装（`versionCode` 增大、包名与签名不变）不会删除数据库、设置或录音文件。
+- 数据库升级只做增量迁移，**任何版本都不 DROP 表**；`onDowngrade` 也保留数据、不抛异常。
+- 每次冷启动在打开数据库前自动快照一份到 `databases/backups/`，保留最近 5 份；即使迁移异常也能回退。
+- 升级安装使用 `PackageInstaller` 覆盖安装，不做卸载，因此不会清空 `databases/` 与私有录音目录。
+- 只有用户在设置里“清除全部记录”或手动卸载 App，才会删除数据。
 
 ## 功能
 
@@ -81,7 +89,7 @@ python3 tools/make_update_manifest.py \
 
 1. 改 `app/build.gradle.kts`：`versionCode` +1、`versionName` 改成新版本号。
 2. 构建：`gradle assembleDebug`。
-3. 上传：`python3 tools/publish_release.py --repo shileyuan2/menghua --tag v1.2.1 --apk menghua-v1.2.1.apk --name "梦话 1.2.1" --notes-file release-notes.md`
+3. 上传：`python3 tools/publish_release.py --repo shileyuan2/menghua --tag v1.3.0 --apk menghua-v1.3.0.apk --name "梦话 1.3.0" --notes-file release-notes.md`
 4. 脚本会创建/更新 Release、上传 APK、回读 `releases/latest` 验证。
 5. Release 说明里写 `versionCode: 4`，App 用它做最低版本校验；不写就按“已安装 versionCode + 1”。
 

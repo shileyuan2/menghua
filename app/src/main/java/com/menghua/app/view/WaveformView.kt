@@ -19,10 +19,10 @@ class WaveformView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFFF9F5A.toInt()
+        color = 0xFFC0392B.toInt()
     }
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF2A3548.toInt()
+        color = 0xFFD8CDBD.toInt()
     }
     private var peaks: FloatArray = FloatArray(0)
 

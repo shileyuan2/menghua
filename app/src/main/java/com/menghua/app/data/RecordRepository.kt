@@ -48,15 +48,33 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // 仅本地数据，版本升级时重建。
-        db.execSQL("DROP TABLE IF EXISTS events")
-        db.execSQL("DROP TABLE IF EXISTS nights")
-        onCreate(db)
+        // 只做增量迁移，绝不 DROP 表。旧数据必须跨版本保留。
+        // 1 -> 2：仅把数据库版本登记为 2，表结构不变，为后续字段迁移留出入口。
+        if (oldVersion < 2) {
+            // 预留：新增列请用 ensureColumn，例如
+            // ensureColumn(db, "nights", "mood", "TEXT NOT NULL DEFAULT ''")
+        }
+        if (oldVersion > newVersion) {
+            // 理论上不会走到；即使降级也不删数据。
+        }
+    }
+
+    override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // 安装旧版本时保留全部数据，不抛异常、不重建。
+    }
+
+    private fun ensureColumn(db: SQLiteDatabase, table: String, column: String, definition: String) {
+        val exists = db.rawQuery("PRAGMA table_info($table)", null).use { c ->
+            val names = ArrayList<String>()
+            while (c.moveToNext()) names.add(c.getString(c.getColumnIndexOrThrow("name")))
+            names.contains(column)
+        }
+        if (!exists) db.execSQL("ALTER TABLE $table ADD COLUMN $column $definition")
     }
 
     companion object {
-        private const val DB_NAME = "menghua.db"
-        private const val DB_VERSION = 1
+        const val DB_NAME = "menghua.db"
+        private const val DB_VERSION = 2
     }
 }
 

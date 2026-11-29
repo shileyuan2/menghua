@@ -21,19 +21,19 @@ class TrendChartView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFFF9F5A.toInt()
+        color = 0xFFC0392B.toInt()
         strokeWidth = dp(2.5f)
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF9F5A.toInt() }
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFC0392B.toInt() }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0x1FFFFFFF
+        color = 0x1A1D1B18
         strokeWidth = dp(1)
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF5E6A80.toInt()
+        color = 0xFF8A7F72.toInt()
         textSize = sp(10)
     }
 
@@ -79,7 +79,7 @@ class TrendChartView @JvmOverloads constructor(
         fillPath.close()
         fillPaint.shader = LinearGradient(
             0f, top, 0f, bottom,
-            intArrayOf(0x66FF9F5A, 0x00FF9F5A),
+            intArrayOf(0x33C0392B, 0x00C0392B),
             floatArrayOf(0f, 1f),
             Shader.TileMode.CLAMP
         )
@@ -125,12 +125,12 @@ class BarChartView @JvmOverloads constructor(
 
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF5E6A80.toInt()
+        color = 0xFF8A7F72.toInt()
         textSize = sp(10)
         textAlign = Paint.Align.CENTER
     }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0x1FFFFFFF
+        color = 0x1A1D1B18
         strokeWidth = dp(1)
     }
 
@@ -171,7 +171,7 @@ class BarChartView @JvmOverloads constructor(
             val rectRight = cx + barWidth / 2f
             barPaint.color = Color.argb(
                 (110 + 120 * ratio).toInt().coerceIn(0, 255),
-                0xFF, 0x9F, 0x5A
+                0xC0, 0x39, 0x2B
             )
             val rect = android.graphics.RectF(rectLeft, bottom - max(dp(2), h), rectRight, bottom)
             val radius = barWidth / 2.4f

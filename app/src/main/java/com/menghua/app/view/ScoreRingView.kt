@@ -21,24 +21,24 @@ class ScoreRingView @JvmOverloads constructor(
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = 0xFF1E2838.toInt()
+        color = 0xFFE2D7C6.toInt()
     }
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = 0x33FF9F5A
+        color = 0x22C0392B
     }
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = 0xFFFF9F5A.toInt()
+        color = 0xFFC0392B.toInt()
         strokeCap = Paint.Cap.ROUND
     }
     private val scorePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFF2F5FA.toInt()
+        color = 0xFF1D1B18.toInt()
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        typeface = Typeface.create("serif", Typeface.BOLD)
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF8A96AB.toInt()
+        color = 0xFF6F655A.toInt()
         textAlign = Paint.Align.CENTER
     }
     private val rect = RectF()

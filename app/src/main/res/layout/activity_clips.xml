@@ -71,7 +71,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="6dp"
                     android:text="@string/filter_all"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/chip_text"
                     android:textSize="12sp" />
 
                 <TextView
@@ -85,7 +85,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="6dp"
                     android:text="@string/filter_dream"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/chip_text"
                     android:textSize="12sp" />
 
                 <TextView
@@ -99,7 +99,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="6dp"
                     android:text="@string/filter_snore"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/chip_text"
                     android:textSize="12sp" />
 
                 <TextView
@@ -113,7 +113,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="6dp"
                     android:text="@string/filter_cough"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/chip_text"
                     android:textSize="12sp" />
 
                 <TextView
@@ -127,7 +127,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="6dp"
                     android:text="@string/filter_bruxism"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/chip_text"
                     android:textSize="12sp" />
 
                 <TextView
@@ -141,7 +141,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="6dp"
                     android:text="@string/filter_noise"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/chip_text"
                     android:textSize="12sp" />
             </LinearLayout>
         </HorizontalScrollView>

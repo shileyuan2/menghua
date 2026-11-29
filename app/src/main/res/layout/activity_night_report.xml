@@ -34,9 +34,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                android:fontFamily="serif"
                 android:text="@string/report_title"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView

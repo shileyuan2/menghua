@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0A101C</color>
-    <color name="bg_end">#131C2E</color>
-    <color name="surface">#141C2B</color>
-    <color name="surface_high">#1B2435</color>
-    <color name="primary">#FF9F5A</color>
-    <color name="primary_dim">#33FF9F5A</color>
-    <color name="text_primary">#F2F5FA</color>
-    <color name="text_secondary">#8A96AB</color>
-    <color name="text_tertiary">#5E6A80</color>
-    <color name="divider">#232D40</color>
-    <color name="blue">#6E8BFF</color>
-    <color name="purple">#8B6EFF</color>
-    <color name="green">#57D6A0</color>
-    <color name="ic_launcher_background">#0A101C</color>
+    <!-- 晨间早报纸张配色 -->
+    <color name="bg">#F5EFE3</color>
+    <color name="bg_end">#EFE5D4</color>
+    <color name="surface">#FFFBF2</color>
+    <color name="surface_high">#F1E7D7</color>
+    <color name="primary">#C0392B</color>
+    <color name="primary_dim">#33C0392B</color>
+    <color name="text_primary">#1D1B18</color>
+    <color name="text_secondary">#6F655A</color>
+    <color name="text_tertiary">#9A8E7D</color>
+    <color name="divider">#D8CDBD</color>
+    <color name="blue">#2F5D62</color>
+    <color name="purple">#6B4F4F</color>
+    <color name="green">#4C6B4F</color>
+    <color name="ink">#1D1B18</color>
+    <color name="paper">#F5EFE3</color>
+    <color name="paper_deep">#EFE5D4</color>
+    <color name="ic_launcher_background">#F5EFE3</color>
 </resources>

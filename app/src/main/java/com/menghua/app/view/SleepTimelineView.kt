@@ -21,7 +21,7 @@ class SleepTimelineView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val eventPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF9F5A.toInt() }
+    private val eventPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFC0392B.toInt() }
     private val clipPath = Path()
     private val rect = RectF()
 
@@ -49,7 +49,7 @@ class SleepTimelineView @JvmOverloads constructor(
         canvas.clipPath(clipPath)
 
         if (timeline.isEmpty()) {
-            barPaint.color = 0xFF1E2838.toInt()
+            barPaint.color = 0xFFE7DDCD.toInt()
             canvas.drawRect(rect, barPaint)
         } else {
             val segWidth = width.toFloat() / timeline.size
@@ -67,7 +67,7 @@ class SleepTimelineView @JvmOverloads constructor(
         canvas.restore()
 
         if (timeline.isEmpty()) {
-            barPaint.color = 0xFF5E6A80.toInt()
+            barPaint.color = 0xFF9A8E7D.toInt()
             barPaint.textSize = sp(11)
             barPaint.textAlign = Paint.Align.CENTER
             canvas.drawText("暂无时间轴数据", width / 2f, top + barHeight / 2f + dp(4), barPaint)
@@ -86,12 +86,12 @@ class SleepTimelineView @JvmOverloads constructor(
 
     private fun colorForDb(db: Int): Int {
         val t = ((db + 60f) / 35f).coerceIn(0f, 1f)
-        val quietR = 0x23
-        val quietG = 0x32
-        val quietB = 0x50
-        val warmR = 0xFF
-        val warmG = 0x9F
-        val warmB = 0x5A
+        val quietR = 0xE7
+        val quietG = 0xDD
+        val quietB = 0xCD
+        val warmR = 0xC0
+        val warmG = 0x39
+        val warmB = 0x2B
         return Color.rgb(
             (quietR + (warmR - quietR) * t).toInt().coerceIn(0, 255),
             (quietG + (warmG - quietG) * t).toInt().coerceIn(0, 255),
