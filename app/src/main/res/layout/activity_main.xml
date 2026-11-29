@@ -157,10 +157,10 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="9sp" />
 
-            <!-- 标题：左边固定，右边剩余区域居中 -->
+            <!-- 标题：左边固定，右边剩余区域水平+垂直居中 -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="44dp"
                 android:layout_marginTop="5dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
@@ -169,6 +169,7 @@
                     android:id="@+id/tvHeadlinePrefix"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
                     android:fontFamily="@font/quote_serif_bold"
                     android:includeFontPadding="false"
                     android:maxLines="1"
@@ -180,7 +181,7 @@
                 <TextView
                     android:id="@+id/tvHeadlineCount"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:fontFamily="@font/quote_serif_bold"
@@ -190,7 +191,7 @@
                     android:singleLine="true"
                     android:text="12 段梦话"
                     android:textColor="@color/primary"
-                    android:textSize="25sp" />
+                    android:textSize="28sp" />
             </LinearLayout>
 
             <TextView
