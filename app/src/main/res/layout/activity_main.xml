@@ -31,7 +31,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="serif"
                     android:includeFontPadding="false"
-                    android:letterSpacing="0.03"
+                    android:letterSpacing="0.045"
                     android:text="梦话日报"
                     android:textColor="@color/text_primary"
                     android:textSize="31sp"
@@ -41,7 +41,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:letterSpacing="0.08"
+                    android:letterSpacing="0.12"
                     android:text="记录每一句梦话，读懂每一夜睡眠"
                     android:textColor="@color/text_tertiary"
                     android:textSize="8sp" />
@@ -59,7 +59,7 @@
                     android:layout_height="wrap_content"
                     android:text="11.28 / 周五"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="10sp" />
 
                 <TextView
                     android:id="@+id/tvStatus"
@@ -69,7 +69,7 @@
                     android:gravity="end"
                     android:text="设备就绪"
                     android:textColor="@color/text_tertiary"
-                    android:textSize="9sp" />
+                    android:textSize="8.5sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -83,7 +83,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:paddingTop="4dp"
+            android:paddingTop="5dp"
             android:paddingBottom="4dp">
 
             <!-- 大评分 -->
@@ -144,7 +144,7 @@
                         android:gravity="end"
                         android:text=""
                         android:textColor="@color/text_tertiary"
-                        android:textSize="8sp" />
+                        android:textSize="8.5sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -155,7 +155,7 @@
                 android:layout_marginTop="2dp"
                 android:text="昨夜睡眠评分 / 100"
                 android:textColor="@color/text_secondary"
-                android:textSize="10sp" />
+                android:textSize="9sp" />
 
             <!-- 标题 -->
             <TextView
@@ -165,7 +165,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
                 android:text="还没有"
-                android:textSize="24sp" />
+                android:textSize="23sp" />
 
             <TextView
                 android:id="@+id/tvHeadline2"
@@ -175,18 +175,21 @@
                 android:lineSpacingExtra="2dp"
                 android:text="昨夜记录"
                 android:textColor="@color/primary"
-                android:textSize="30sp"
+                android:textSize="29sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvIntro"
-                style="@style/TextBody"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="5dp"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif"
+                android:lineSpacingExtra="2dp"
                 android:maxLines="2"
-                android:text="今晚点下面的按钮，开始第一夜的记录。" />
+                android:text="今晚点下面的按钮，开始第一夜的记录。"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
 
             <!-- 最清晰片段，黑色录音卡 -->
             <FrameLayout
@@ -203,7 +206,7 @@
                     android:orientation="vertical"
                     android:paddingStart="14dp"
                     android:paddingTop="13dp"
-                    android:paddingEnd="84dp"
+                    android:paddingEnd="66dp"
                     android:paddingBottom="12dp">
 
                     <LinearLayout
@@ -218,7 +221,7 @@
                             android:layout_weight="1"
                             android:text="02:14 / 最清晰片段"
                             android:textColor="#B8AA95"
-                            android:textSize="9sp" />
+                            android:textSize="8sp" />
 
                         <TextView
                             android:id="@+id/tvQuoteDur"
@@ -226,18 +229,19 @@
                             android:layout_height="wrap_content"
                             android:text="00:07"
                             android:textColor="#B8AA95"
-                            android:textSize="9sp" />
+                            android:textSize="8sp" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvQuote"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="9dp"
+                        android:layout_marginTop="7dp"
                         android:fontFamily="serif"
                         android:text="昨夜最清晰的一段梦话录音，点开听听。"
                         android:textColor="#F5EFE3"
-                        android:textSize="14sp" />
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
 
                     <Space
                         android:layout_width="match_parent"
@@ -249,7 +253,7 @@
                         android:layout_height="wrap_content"
                         android:text="点击试听 · 音频只在本机"
                         android:textColor="#B8AA95"
-                        android:textSize="9sp" />
+                        android:textSize="8sp" />
                 </LinearLayout>
 
                 <ImageButton
@@ -293,7 +297,7 @@
                         android:gravity="center"
                         android:text="--"
                         android:textColor="@color/text_primary"
-                        android:textSize="17sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -303,7 +307,7 @@
                         android:gravity="center"
                         android:text="睡眠时长"
                         android:textColor="@color/text_tertiary"
-                        android:textSize="8sp" />
+                        android:textSize="8.5sp" />
                 </LinearLayout>
 
                 <View
@@ -326,7 +330,7 @@
                         android:gravity="center"
                         android:text="--"
                         android:textColor="@color/text_primary"
-                        android:textSize="17sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -336,7 +340,7 @@
                         android:gravity="center"
                         android:text="梦话"
                         android:textColor="@color/text_tertiary"
-                        android:textSize="8sp" />
+                        android:textSize="8.5sp" />
                 </LinearLayout>
 
                 <View
@@ -359,7 +363,7 @@
                         android:gravity="center"
                         android:text="--"
                         android:textColor="@color/text_primary"
-                        android:textSize="17sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -369,21 +373,15 @@
                         android:gravity="center"
                         android:text="鼾声"
                         android:textColor="@color/text_tertiary"
-                        android:textSize="8sp" />
+                        android:textSize="8.5sp" />
                 </LinearLayout>
             </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="2dp"
-                android:background="@color/divider" />
 
             <!-- 明日天气单行跑马灯 -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="7dp"
                 android:background="@color/divider" />
 
             <HorizontalScrollView
@@ -407,6 +405,7 @@
                         android:fontFamily="serif"
                         android:gravity="center_vertical"
                         android:includeFontPadding="false"
+                        android:letterSpacing="0.03"
                         android:paddingStart="10dp"
                         android:paddingEnd="28dp"
                         android:singleLine="true"
@@ -421,6 +420,7 @@
                         android:fontFamily="serif"
                         android:gravity="center_vertical"
                         android:includeFontPadding="false"
+                        android:letterSpacing="0.03"
                         android:paddingStart="10dp"
                         android:paddingEnd="28dp"
                         android:singleLine="true"
@@ -435,7 +435,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="7dp"
                 android:background="@drawable/bg_daily_quote">
 
                 <ImageView
@@ -471,7 +471,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:letterSpacing="0.16"
+                            android:letterSpacing="0.2"
                             android:text="NIGHT READING"
                             android:textColor="@color/text_tertiary"
                             android:textSize="8sp" />
@@ -485,13 +485,19 @@
                             android:textSize="8sp" />
                     </LinearLayout>
 
+                    <View
+                        android:layout_width="150dp"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="5dp"
+                        android:background="@color/divider" />
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:orientation="vertical"
-                        android:paddingEnd="112dp">
+                        android:paddingEnd="106dp">
 
                         <TextView
                             android:id="@+id/tvDailyQuoteLine"

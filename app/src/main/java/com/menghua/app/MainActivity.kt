@@ -544,7 +544,12 @@ class MainActivity : AppCompatActivity() {
         "明日天气暂不可用  ·  连上网络后会自动更新本地天气与穿衣建议"
 
     private fun appendStrong(sb: SpannableStringBuilder, text: String) {
-        appendSpan(sb, text, R.color.text_primary, 1.0f, true)
+        val start = sb.length
+        sb.append(text)
+        val end = sb.length
+        sb.setSpan(ForegroundColorSpan(ContextCompat.getColor(this, R.color.text_primary)), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.setSpan(TypefaceSpan("serif"), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun appendMeta(sb: SpannableStringBuilder, text: String) {
