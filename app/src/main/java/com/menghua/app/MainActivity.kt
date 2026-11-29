@@ -63,7 +63,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvScoreCaption: TextView
     private lateinit var tvPercentile: TextView
     private lateinit var tvStreak: TextView
-    private lateinit var tvHeadline: TextView
+    private lateinit var tvHeadlinePrefix: TextView
+    private lateinit var tvHeadlineCount: TextView
     private lateinit var tvIntro: TextView
     private lateinit var quoteCard: View
     private lateinit var tvQuoteTime: TextView
@@ -147,7 +148,8 @@ class MainActivity : AppCompatActivity() {
         tvScoreCaption = findViewById(R.id.tvScoreCaption)
         tvPercentile = findViewById(R.id.tvPercentile)
         tvStreak = findViewById(R.id.tvStreak)
-        tvHeadline = findViewById(R.id.tvHeadline)
+        tvHeadlinePrefix = findViewById(R.id.tvHeadlinePrefix)
+        tvHeadlineCount = findViewById(R.id.tvHeadlineCount)
         tvIntro = findViewById(R.id.tvIntro)
         quoteCard = findViewById(R.id.quoteCard)
         tvQuoteTime = findViewById(R.id.tvQuoteTime)
@@ -171,7 +173,7 @@ class MainActivity : AppCompatActivity() {
         tvDailyQuoteAuthor = findViewById(R.id.tvDailyQuoteAuthor)
 
         val openReportViews = listOf(
-            findViewById<View>(R.id.scoreBlock), tvHeadline, tvIntro
+            findViewById<View>(R.id.scoreBlock), tvHeadlinePrefix, tvHeadlineCount, tvIntro
         )
         openReportViews.forEach { it.setOnClickListener { openReport() } }
         quoteCard.setOnClickListener { toggleQuote() }
@@ -474,12 +476,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setHeadline(first: String, second: String) {
-        val text = SpannableString(first + second)
-        text.setSpan(
-            ForegroundColorSpan(ContextCompat.getColor(this, R.color.primary)),
-            first.length, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        tvHeadline.text = text
+        tvHeadlinePrefix.text = first
+        tvHeadlineCount.text = second
     }
 
     private fun renderDailyQuote() {
