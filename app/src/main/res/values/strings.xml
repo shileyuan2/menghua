@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">梦话</string>
+
+    <string name="nav_home">首页</string>
+    <string name="nav_report">报告</string>
+    <string name="nav_clips">梦话</string>
+    <string name="nav_trend">趋势</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="home_title">梦话</string>
+    <string name="home_start">开始睡眠</string>
+    <string name="home_stop">结束监测</string>
+    <string name="home_auto_hint">今晚 %1$s 自动开始</string>
+    <string name="home_manual_hint">点开始后把手机放在床头，息屏即可</string>
+    <string name="home_no_record">昨晚还没有记录</string>
+    <string name="home_status_idle">等待开始</string>
+    <string name="home_status_recording">正在监测 · 已记录 %1$d 条</string>
+    <string name="home_status_hint">手机放床头，屏幕朝下，不要遮挡麦克风</string>
+
+    <string name="stat_duration">睡眠时长</string>
+    <string name="stat_dream">梦话</string>
+    <string name="stat_snore">鼾声</string>
+    <string name="score_label">昨晚睡眠 · %1$s</string>
+    <string name="score_label_empty">还没有睡眠数据</string>
+
+    <string name="report_title">夜间报告</string>
+    <string name="report_pillar_duration">时长</string>
+    <string name="report_pillar_quality">质量</string>
+    <string name="report_pillar_regularity">规律</string>
+    <string name="report_timeline">睡眠时间轴</string>
+    <string name="report_timeline_hint">颜色越亮表示声音越大</string>
+    <string name="report_legend_deep">安静</string>
+    <string name="report_legend_sound">有声</string>
+    <string name="report_sound_stats">声音统计</string>
+    <string name="report_sound_dream">梦话</string>
+    <string name="report_sound_snore">鼾声</string>
+    <string name="report_sound_cough">咳嗽</string>
+    <string name="report_sound_bruxism">磨牙</string>
+    <string name="report_sound_noise">环境噪音</string>
+    <string name="report_open_clips">查看梦话片段</string>
+    <string name="report_disclaimer">睡眠分期与评分为声音估算，仅供个人参考，不作为医疗诊断依据。</string>
+    <string name="report_unit_times">%1$d 次</string>
+    <string name="report_unit_minutes">%1$d 分钟</string>
+
+    <string name="clips_title">梦话片段</string>
+    <string name="clips_count">%1$d 条</string>
+    <string name="clips_empty">这一夜没有被捕捉到的声音</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_dream">梦话</string>
+    <string name="filter_snore">鼾声</string>
+    <string name="filter_cough">咳嗽</string>
+    <string name="filter_bruxism">磨牙</string>
+    <string name="filter_noise">噪音</string>
+    <string name="clips_share">分享</string>
+    <string name="clips_play">播放</string>
+    <string name="clips_pause">暂停</string>
+    <string name="clips_share_chooser">分享梦话片段</string>
+    <string name="clips_share_text">我在梦话 App 里记录到一段 %1$s</string>
+
+    <string name="trend_title">睡眠趋势</string>
+    <string name="trend_week">周</string>
+    <string name="trend_month">月</string>
+    <string name="trend_score_chart">睡眠评分</string>
+    <string name="trend_dream_chart">梦话次数</string>
+    <string name="trend_avg_score">平均评分</string>
+    <string name="trend_avg_duration">平均时长</string>
+    <string name="trend_avg_dream">每晚梦话</string>
+    <string name="trend_empty">还没有足够的数据，先记录一晚吧</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_group_monitor">监测</string>
+    <string name="settings_group_storage">存储</string>
+    <string name="settings_group_privacy">隐私</string>
+    <string name="settings_group_update">应用更新</string>
+    <string name="settings_auto_screen_off">开始后自动熄屏</string>
+    <string name="settings_auto_screen_off_tip">开始监测后立即关闭屏幕，录音与识别在后台继续运行</string>
+    <string name="settings_update_version">当前版本</string>
+    <string name="settings_update_auto">自动检查并下载</string>
+    <string name="settings_update_check">检查更新</string>
+    <string name="settings_update_channel">更新通道</string>
+    <string name="settings_update_channel_none">未配置</string>
+    <string name="settings_update_channel_set">已配置</string>
+    <string name="settings_update_never">尚未检查</string>
+    <string name="settings_update_last">上次检查 %1$s</string>
+    <string name="settings_update_checking">正在检查…</string>
+    <string name="settings_update_latest">已是最新版本</string>
+    <string name="settings_update_failed">检查失败</string>
+    <string name="settings_update_found">发现新版本 %1$s</string>
+    <string name="screen_off_admin_explanation">仅用于在开始监测后立即关闭屏幕，节省电量。不会清除手机数据，也不会修改锁屏密码；可随时在系统设置中取消授权。</string>
+    <string name="settings_sensitivity">梦话灵敏度</string>
+    <string name="settings_sensitivity_low">低</string>
+    <string name="settings_sensitivity_mid">中</string>
+    <string name="settings_sensitivity_high">高</string>
+    <string name="settings_auto_start">自动开始</string>
+    <string name="settings_auto_stop">自动结束</string>
+    <string name="settings_start_time">开始时间</string>
+    <string name="settings_stop_time">结束时间</string>
+    <string name="settings_keep_days">保留天数</string>
+    <string name="settings_storage_used">已用空间</string>
+    <string name="settings_privacy_row">音频保存位置</string>
+    <string name="settings_privacy_value">仅本机</string>
+    <string name="settings_privacy_tip">所有录音、事件与报告都只保存在这台手机的私有目录，不会上传服务器，也不会分享给第三方。卸载 App 会一并删除。</string>
+    <string name="settings_clear">清除全部记录</string>
+    <string name="settings_clear_confirm">确定删除本机全部录音与报告？此操作不可恢复。</string>
+    <string name="settings_clear_done">已清除全部记录</string>
+    <string name="settings_keep_days_value">%1$d 天</string>
+    <string name="settings_keep_forever">永久</string>
+    <string name="settings_disclaimer">睡眠分析基于声音估算，不构成医疗建议。</string>
+    <string name="settings_version">梦话 1.2.0 · 本地版</string>
+
+    <string name="dialog_sensitivity">选择灵敏度</string>
+    <string name="dialog_keep_days">保留多久的录音</string>
+    <string name="dialog_cancel">取消</string>
+    <string name="dialog_confirm">确定</string>
+
+    <string name="perm_mic_required">需要麦克风权限才能记录梦话</string>
+    <string name="perm_notification_tip">开启通知权限，锁屏时也能看到监测状态</string>
+    <string name="toast_report_missing">还没有可查看的夜晚报告</string>
+
+    <string name="notif_channel_recording">梦话监测</string>
+    <string name="notif_channel_tips">提醒与提示</string>
+</resources>
