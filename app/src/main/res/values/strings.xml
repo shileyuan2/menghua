@@ -46,6 +46,15 @@
     <string name="clips_title">梦话片段</string>
     <string name="clips_count">%1$d 条</string>
     <string name="clips_empty">这一夜没有被捕捉到的声音</string>
+
+    <string name="history_title">录音存档</string>
+    <string name="history_subtitle">%1$d 夜 · 本机保留 %2$d 天</string>
+    <string name="history_empty">还没有录音。今晚开始记录后，每一夜都会出现在这里。</string>
+    <string name="history_summary">%1$d 段梦话 · 共 %2$d 条录音</string>
+    <string name="history_span">%1$s – %2$s · 有效录音 %3$s</string>
+    <string name="history_report">查看这一夜报告 ›</string>
+    <string name="history_score_unit">睡眠分</string>
+    <string name="clips_night">%1$s · %2$s</string>
     <string name="filter_all">全部</string>
     <string name="filter_dream">梦话</string>
     <string name="filter_snore">鼾声</string>

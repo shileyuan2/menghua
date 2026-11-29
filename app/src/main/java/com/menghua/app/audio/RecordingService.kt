@@ -58,6 +58,10 @@ class RecordingService : Service() {
 
     private var nightId = -1L
     private var startedAt = 0L
+    private var sessionStartedAt = 0L
+    private var sessionBaseMs = 0L
+    private var recordedMsBefore = 0L
+    private var sessionCountBefore = 0
     private var thresholdDb = -38
     private var baselineDb = -55.0
     private var frameIndex = 0L
@@ -124,29 +128,39 @@ class RecordingService : Service() {
         startForegroundCompat("正在启动录音…")
         acquireWakeLock()
 
-        startedAt = System.currentTimeMillis()
-        nightId = repo.startNight(startedAt)
+        // 先按“睡眠日”找回同一夜：同一天晚上多次打开 App，会接着上一段继续记。
+        frameIndex = 0
+        val start = repo.startOrResumeNight(System.currentTimeMillis())
+        nightId = start.nightId
+        startedAt = start.nightStartedAt
+        sessionStartedAt = System.currentTimeMillis()
+        sessionBaseMs = (sessionStartedAt - startedAt).coerceAtLeast(0)
+        recordedMsBefore = start.recordedMs
+        sessionCountBefore = start.sessionCount
+
         thresholdDb = Prefs.thresholdDb(this)
         baselineDb = -55.0
-        frameIndex = 0
         stage = Stage.IDLE
         timeline = ArrayList()
+        start.timeline.forEach { timeline.add(it) }
+        val timelineBaseSlot = (sessionBaseMs / TIMELINE_SLOT_MS).toInt()
+        while (timeline.size < timelineBaseSlot) timeline.add(-80)
         timelineSum = 0.0
         timelineCount = 0
-        totalInterferenceMs = 0
-        dreamCount = 0
-        snoreMs = 0
-        coughCount = 0
-        bruxismMs = 0
-        noiseMs = 0
+        totalInterferenceMs = start.totalInterferenceMs
+        dreamCount = start.dreamCount
+        snoreMs = start.snoreMinutes.toLong() * 60_000
+        coughCount = start.coughCount
+        bruxismMs = start.bruxismMinutes.toLong() * 60_000
+        noiseMs = start.noiseMinutes.toLong() * 60_000
         finalized.set(false)
         lastNotifyAt = 0
 
         RecordingState.isRunning = true
         RecordingState.startedAt = startedAt
         RecordingState.nightId = nightId
-        RecordingState.eventCount = 0
-        RecordingState.dreamCount = 0
+        RecordingState.eventCount = start.eventCount
+        RecordingState.dreamCount = dreamCount
 
         running = true
         recordThread = Thread({ recordLoop() }, "menghua-recorder").apply { start() }
@@ -301,7 +315,7 @@ class RecordingService : Service() {
             writer?.write(chunk, chunk.size)
             activeFrames++
         }
-        activeStartMs = (frameIndex - ring.size) * FRAME_MS
+        activeStartMs = sessionBaseMs + (frameIndex - ring.size) * FRAME_MS
         ring.clear()
         accumulate(feature)
     }
@@ -408,11 +422,16 @@ class RecordingService : Service() {
         }
 
         val endedAt = System.currentTimeMillis()
+        val sessionDurationMs = (endedAt - sessionStartedAt).coerceAtLeast(0)
         val durationMs = (endedAt - startedAt).coerceAtLeast(0)
-        val previous = runCatching { repo.nights(8) }.getOrDefault(emptyList())
+        val recordedMs = recordedMsBefore + sessionDurationMs
+        val sessionCount = sessionCountBefore + 1
+        val previous = runCatching {
+            repo.nights(8).filter { it.id != nightId }
+        }.getOrDefault(emptyList())
 
         val result = SleepScore.compute(
-            durationMs = durationMs,
+            durationMs = recordedMs,
             interferenceMs = totalInterferenceMs,
             startedAt = startedAt,
             previous = previous
@@ -423,6 +442,8 @@ class RecordingService : Service() {
                 nightId = nightId,
                 endedAt = endedAt,
                 durationMs = durationMs,
+                recordedMs = recordedMs,
+                sessionCount = sessionCount,
                 score = result.score,
                 durationScore = result.durationScore,
                 qualityScore = result.qualityScore,
@@ -532,6 +553,7 @@ class RecordingService : Service() {
         private const val MIN_LOUD_FRAMES = 5
         private const val SILENCE_END_FRAMES = 15
         private const val MAX_EVENT_MS = 60_000L
+        private const val TIMELINE_SLOT_MS = 30_000L
 
         fun start(context: Context) {
             val app = context.applicationContext

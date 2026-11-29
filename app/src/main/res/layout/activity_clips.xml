@@ -37,6 +37,14 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
+            <TextView
+                android:id="@+id/tvNight"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/text_tertiary"
+                android:textSize="10sp" />
+
             <Space
                 android:layout_width="0dp"
                 android:layout_height="1dp"
@@ -166,5 +174,6 @@
             android:textColor="@color/text_tertiary"
             android:textSize="13sp"
             android:visibility="gone" />
+        <include layout="@layout/view_bottom_nav" />
     </LinearLayout>
 </FrameLayout>

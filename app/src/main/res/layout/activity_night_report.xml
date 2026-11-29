@@ -441,5 +441,6 @@
                     android:textSize="10sp" />
             </LinearLayout>
         </ScrollView>
+        <include layout="@layout/view_bottom_nav" />
     </LinearLayout>
 </FrameLayout>

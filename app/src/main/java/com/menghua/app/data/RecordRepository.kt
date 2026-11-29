@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import kotlin.math.max
 
 class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
@@ -25,7 +26,9 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
                 cough_count INTEGER NOT NULL DEFAULT 0,
                 bruxism_minutes INTEGER NOT NULL DEFAULT 0,
                 noise_minutes INTEGER NOT NULL DEFAULT 0,
-                timeline TEXT NOT NULL DEFAULT ''
+                timeline TEXT NOT NULL DEFAULT '',
+                recorded_ms INTEGER NOT NULL DEFAULT 0,
+                session_count INTEGER NOT NULL DEFAULT 1
             )
             """.trimIndent()
         )
@@ -49,13 +52,14 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // 只做增量迁移，绝不 DROP 表。旧数据必须跨版本保留。
-        // 1 -> 2：仅把数据库版本登记为 2，表结构不变，为后续字段迁移留出入口。
         if (oldVersion < 2) {
-            // 预留：新增列请用 ensureColumn，例如
-            // ensureColumn(db, "nights", "mood", "TEXT NOT NULL DEFAULT ''")
+            // 2.0 入口：表结构不变，为后续字段迁移留出位置。
         }
-        if (oldVersion > newVersion) {
-            // 理论上不会走到；即使降级也不删数据。
+        if (oldVersion < 3) {
+            // 3.0：多次开合 App 的录音需要合并到同一夜，记录“有效录音时长”和“会话次数”。
+            ensureColumn(db, "nights", "recorded_ms", "INTEGER NOT NULL DEFAULT 0")
+            ensureColumn(db, "nights", "session_count", "INTEGER NOT NULL DEFAULT 1")
+            db.execSQL("UPDATE nights SET recorded_ms=duration_ms WHERE recorded_ms=0")
         }
     }
 
@@ -74,23 +78,105 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
 
     companion object {
         const val DB_NAME = "menghua.db"
-        private const val DB_VERSION = 2
+        const val DB_VERSION = 3
     }
 }
+
+/** 开始一次监测时返回的信息：可能是新的一夜，也可能是同一夜的第二段录音。 */
+data class NightStartInfo(
+    val nightId: Long,
+    val nightStartedAt: Long,
+    val resumed: Boolean,
+    val recordedMs: Long,
+    val sessionCount: Int,
+    val dreamCount: Int,
+    val snoreMinutes: Int,
+    val coughCount: Int,
+    val bruxismMinutes: Int,
+    val noiseMinutes: Int,
+    val totalInterferenceMs: Long,
+    val eventCount: Int,
+    val timeline: IntArray
+)
 
 class RecordRepository private constructor(context: Context) {
 
     private val helper = DbHelper(context.applicationContext)
 
-    fun startNight(startedAt: Long): Long {
-        val values = ContentValues().apply { put("started_at", startedAt) }
-        return helper.writableDatabase.insert("nights", null, values)
+    /**
+     * 同一睡眠日、且距离上一段结束不超过 6 小时，就接着上一夜继续记。
+     * 否则新建一夜。
+     */
+    fun startOrResumeNight(now: Long): NightStartInfo {
+        // 先把历史里被拆开的同一夜合并，避免又从其中一段接着记。
+        runCatching { consolidateNights() }
+        val existing = findResumableNight(now)
+        if (existing != null) {
+            val events = events(existing.id)
+            return NightStartInfo(
+                nightId = existing.id,
+                nightStartedAt = existing.startedAt,
+                resumed = true,
+                recordedMs = if (existing.recordedMs > 0) existing.recordedMs else existing.durationMs,
+                sessionCount = existing.sessionCount,
+                dreamCount = existing.dreamCount,
+                snoreMinutes = existing.snoreMinutes,
+                coughCount = existing.coughCount,
+                bruxismMinutes = existing.bruxismMinutes,
+                noiseMinutes = existing.noiseMinutes,
+                totalInterferenceMs = events.sumOf { it.durationMs },
+                eventCount = events.size,
+                timeline = existing.timelineValues()
+            )
+        }
+
+        val values = ContentValues().apply { put("started_at", now) }
+        val id = helper.writableDatabase.insert("nights", null, values)
+        return NightStartInfo(
+            nightId = id,
+            nightStartedAt = now,
+            resumed = false,
+            recordedMs = 0,
+            sessionCount = 0,
+            dreamCount = 0,
+            snoreMinutes = 0,
+            coughCount = 0,
+            bruxismMinutes = 0,
+            noiseMinutes = 0,
+            totalInterferenceMs = 0,
+            eventCount = 0,
+            timeline = IntArray(0)
+        )
+    }
+
+    private fun findResumableNight(now: Long): NightSession? {
+        helper.readableDatabase.query(
+            "nights",
+            null,
+            "(ended_at=0 OR ended_at>=?)",
+            arrayOf((now - MERGE_GAP_MS).toString()),
+            null,
+            null,
+            "started_at DESC",
+            "10"
+        ).use { c ->
+            while (c.moveToNext()) {
+                val night = readNight(c)
+                if (now < night.startedAt) continue
+                if (SleepDay.key(night.startedAt) != SleepDay.key(now)) continue
+                if (night.endedAt > 0 && now - night.endedAt > MERGE_GAP_MS) continue
+                return night
+            }
+        }
+        return null
     }
 
     fun finishNight(
         nightId: Long,
         endedAt: Long,
         durationMs: Long,
+        recordedMs: Long,
+        sessionCount: Int,
         score: Int,
         durationScore: Int,
         qualityScore: Int,
@@ -105,6 +191,8 @@ class RecordRepository private constructor(context: Context) {
         val values = ContentValues().apply {
             put("ended_at", endedAt)
             put("duration_ms", durationMs)
+            put("recorded_ms", recordedMs)
+            put("session_count", sessionCount)
             put("score", score)
             put("duration_score", durationScore)
             put("quality_score", qualityScore)
@@ -202,6 +290,17 @@ class RecordRepository private constructor(context: Context) {
         return list
     }
 
+    /** 每夜的事件条数，用于历史列表。 */
+    fun eventCounts(): Map<Long, Int> {
+        val map = HashMap<Long, Int>()
+        helper.readableDatabase.rawQuery(
+            "SELECT night_id, COUNT(*) FROM events GROUP BY night_id", null
+        ).use { c ->
+            while (c.moveToNext()) map[c.getLong(0)] = c.getInt(1)
+        }
+        return map
+    }
+
     /** 用于删除某个夜晚及其事件。 */
     fun deleteNight(nightId: Long) {
         helper.writableDatabase.delete("events", "night_id=?", arrayOf(nightId.toString()))
@@ -219,6 +318,139 @@ class RecordRepository private constructor(context: Context) {
         helper.writableDatabase.delete("nights", null, null)
     }
 
+    /**
+     * 把历史中“同一睡眠日、间隔不超过 6 小时”的多条夜晚合并成一条。
+     * 旧版本每次打开都会新建一夜，这里能把已经拆散的数据重新接起来，不会丢失事件和文件。
+     * 幂等：没有可合并的就不写库。
+     */
+    fun consolidateNights() {
+        val db = helper.writableDatabase
+        val all = ArrayList<NightSession>()
+        db.query("nights", null, null, null, null, null, "started_at ASC").use { c ->
+            while (c.moveToNext()) all.add(readNight(c))
+        }
+        if (all.size < 2) return
+
+        var mergedAny = false
+        db.beginTransaction()
+        try {
+            val kept = ArrayList<NightSession>()
+            for (night in all) {
+                val previous = kept.lastOrNull()
+                if (previous != null && canMerge(previous, night)) {
+                    kept[kept.lastIndex] = mergeInto(db, previous, night)
+                    mergedAny = true
+                } else {
+                    kept.add(night)
+                }
+            }
+
+            if (mergedAny) {
+                recomputeScores(db, kept)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun canMerge(a: NightSession, b: NightSession): Boolean {
+        if (b.startedAt <= a.startedAt || a.endedAt <= 0 || b.endedAt <= 0) return false
+        if (SleepDay.key(a.startedAt) != SleepDay.key(b.startedAt)) return false
+        val gap = b.startedAt - a.endedAt
+        return gap in 0..MERGE_GAP_MS
+    }
+
+    private fun mergeInto(db: SQLiteDatabase, base: NightSession, other: NightSession): NightSession {
+        val offsetMs = (other.startedAt - base.startedAt).coerceAtLeast(0)
+        db.execSQL(
+            "UPDATE events SET night_id=?, start_ms=start_ms+? WHERE night_id=?",
+            arrayOf(base.id, offsetMs, other.id)
+        )
+
+        val endedAt = max(base.endedAt, other.endedAt)
+        val durationMs = endedAt - base.startedAt
+        val recordedMs = (if (base.recordedMs > 0) base.recordedMs else base.durationMs) +
+            (if (other.recordedMs > 0) other.recordedMs else other.durationMs)
+        val sessionCount = base.sessionCount + other.sessionCount
+        val timeline = mergeTimeline(
+            base.timeline,
+            other.timeline,
+            ((other.startedAt - base.startedAt) / 30_000L).toInt().coerceAtLeast(0)
+        )
+
+        val values = ContentValues().apply {
+            put("ended_at", endedAt)
+            put("duration_ms", durationMs)
+            put("recorded_ms", recordedMs)
+            put("session_count", sessionCount)
+            put("dream_count", base.dreamCount + other.dreamCount)
+            put("snore_minutes", base.snoreMinutes + other.snoreMinutes)
+            put("cough_count", base.coughCount + other.coughCount)
+            put("bruxism_minutes", base.bruxismMinutes + other.bruxismMinutes)
+            put("noise_minutes", base.noiseMinutes + other.noiseMinutes)
+            put("timeline", timeline)
+        }
+        db.update("nights", values, "_id=?", arrayOf(base.id.toString()))
+        db.delete("nights", "_id=?", arrayOf(other.id.toString()))
+
+        return base.copy(
+            endedAt = endedAt,
+            durationMs = durationMs,
+            recordedMs = recordedMs,
+            sessionCount = sessionCount,
+            dreamCount = base.dreamCount + other.dreamCount,
+            snoreMinutes = base.snoreMinutes + other.snoreMinutes,
+            coughCount = base.coughCount + other.coughCount,
+            bruxismMinutes = base.bruxismMinutes + other.bruxismMinutes,
+            noiseMinutes = base.noiseMinutes + other.noiseMinutes,
+            timeline = timeline
+        )
+    }
+
+    private fun recomputeScores(db: SQLiteDatabase, nights: List<NightSession>) {
+        val previous = ArrayList<NightSession>()
+        for (night in nights) {
+            val interference = db.rawQuery(
+                "SELECT COALESCE(SUM(duration_ms),0) FROM events WHERE night_id=?",
+                arrayOf(night.id.toString())
+            ).use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+            val recorded = if (night.recordedMs > 0) night.recordedMs else night.durationMs
+            val result = SleepScore.compute(
+                durationMs = recorded,
+                interferenceMs = interference,
+                startedAt = night.startedAt,
+                previous = previous
+            )
+            db.execSQL(
+                "UPDATE nights SET score=?, duration_score=?, quality_score=?, regularity_score=? WHERE _id=?",
+                arrayOf(result.score, result.durationScore, result.qualityScore, result.regularityScore, night.id)
+            )
+            previous.add(night.copy(score = result.score))
+        }
+    }
+
+    private fun mergeTimeline(base: String, other: String, offsetSlots: Int): String {
+        val out = ArrayList<Int>()
+        parseTimeline(base, out)
+        while (out.size < offsetSlots) out.add(-80)
+        val otherValues = ArrayList<Int>()
+        parseTimeline(other, otherValues)
+        for (i in otherValues.indices) {
+            val index = offsetSlots + i
+            while (out.size <= index) out.add(-80)
+            out[index] = otherValues[i]
+        }
+        return out.joinToString(",")
+    }
+
+    private fun parseTimeline(raw: String, out: MutableList<Int>) {
+        if (raw.isBlank()) return
+        for (part in raw.split(",")) {
+            part.trim().toIntOrNull()?.let { out.add(it) }
+        }
+    }
+
     private fun readNight(c: Cursor): NightSession = NightSession(
         id = c.getLong(c.getColumnIndexOrThrow("_id")),
         startedAt = c.getLong(c.getColumnIndexOrThrow("started_at")),
@@ -233,10 +465,15 @@ class RecordRepository private constructor(context: Context) {
         coughCount = c.getInt(c.getColumnIndexOrThrow("cough_count")),
         bruxismMinutes = c.getInt(c.getColumnIndexOrThrow("bruxism_minutes")),
         noiseMinutes = c.getInt(c.getColumnIndexOrThrow("noise_minutes")),
-        timeline = c.getString(c.getColumnIndexOrThrow("timeline"))
+        timeline = c.getString(c.getColumnIndexOrThrow("timeline")),
+        recordedMs = c.getLong(c.getColumnIndexOrThrow("recorded_ms")),
+        sessionCount = c.getInt(c.getColumnIndexOrThrow("session_count"))
     )
 
     companion object {
+        /** 同一睡眠日两段录音之间超过 6 小时，就视为新的一夜。 */
+        private const val MERGE_GAP_MS = 6 * 60 * 60 * 1000L
+
         @Volatile
         private var instance: RecordRepository? = null
 

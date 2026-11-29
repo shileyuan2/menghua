@@ -27,6 +27,7 @@ class TrendActivity : AppCompatActivity() {
         setContentView(R.layout.activity_trend)
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
+        BottomNav.bind(this, BottomNav.TREND)
         findViewById<View>(R.id.tvWeek).setOnClickListener {
             days = 7
             load()

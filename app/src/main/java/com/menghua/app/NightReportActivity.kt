@@ -31,6 +31,7 @@ class NightReportActivity : AppCompatActivity() {
         val events = repo.events(night.id)
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
+        BottomNav.bind(this, BottomNav.REPORT)
 
         findViewById<TextView>(R.id.tvDate).text =
             "${Fmt.dateFull(night.startedAt)} ${Fmt.week(night.startedAt)}"

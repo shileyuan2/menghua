@@ -12,7 +12,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -135,20 +134,7 @@ class MainActivity : AppCompatActivity() {
         btnPlayQuote.setOnClickListener { toggleQuote() }
         btnToggle.setOnClickListener { onToggle() }
 
-        findViewById<View>(R.id.navHome).setOnClickListener { refresh() }
-        findViewById<View>(R.id.navReport).setOnClickListener { openReport() }
-        findViewById<View>(R.id.navClips).setOnClickListener { openClips() }
-        findViewById<View>(R.id.navTrend).setOnClickListener {
-            startActivity(Intent(this, TrendActivity::class.java))
-        }
-        findViewById<View>(R.id.navSettings).setOnClickListener { openSettings() }
-
-        findViewById<ImageView>(R.id.navHomeIcon).setColorFilter(
-            ContextCompat.getColor(this, R.color.primary)
-        )
-        findViewById<TextView>(R.id.navHomeLabel).setTextColor(
-            ContextCompat.getColor(this, R.color.primary)
-        )
+        BottomNav.bind(this, BottomNav.HOME)
 
         // 启动时顺带检查一次更新（有 12 小时节流，不会频繁请求）
         UpdateManager.autoCheck(this)
@@ -399,7 +385,7 @@ class MainActivity : AppCompatActivity() {
 
         val whenText = best?.let { "最清晰的一段出现在 ${Fmt.time(night.startedAt + it.startMs)}。" }
             ?: "这一夜没有留下可播放的梦话片段。"
-        tvIntro.text = "${Fmt.duration(night.durationMs)}，鼾声 ${night.snoreMinutes} 分钟，梦话 ${night.dreamCount} 段。$whenText"
+        tvIntro.text = "${Fmt.duration(night.effectiveRecordedMs())}，鼾声 ${night.snoreMinutes} 分钟，梦话 ${night.dreamCount} 段。$whenText"
 
         if (best != null) {
             quoteCard.visibility = View.VISIBLE
@@ -412,7 +398,7 @@ class MainActivity : AppCompatActivity() {
             quoteEvent = null
         }
 
-        statDuration.text = Fmt.duration(night.durationMs)
+        statDuration.text = Fmt.duration(night.effectiveRecordedMs())
         statDream.text = "${night.dreamCount} 段"
         statSnore.text = "${night.snoreMinutes} 分"
 

@@ -70,6 +70,7 @@ class SettingsActivity : AppCompatActivity() {
         rowStopTime = findViewById(R.id.rowStopTime)
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
+        BottomNav.bind(this, BottomNav.SETTINGS)
 
         // 先赋初值再挂监听，避免初始化时触发写配置
         swAutoStart.isChecked = Prefs.autoStart(this)

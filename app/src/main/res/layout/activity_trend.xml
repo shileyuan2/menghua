@@ -260,5 +260,6 @@
                     android:visibility="gone" />
             </LinearLayout>
         </ScrollView>
+        <include layout="@layout/view_bottom_nav" />
     </LinearLayout>
 </FrameLayout>

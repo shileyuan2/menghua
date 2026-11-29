@@ -17,12 +17,19 @@ data class NightSession(
     val coughCount: Int,
     val bruxismMinutes: Int,
     val noiseMinutes: Int,
-    val timeline: String
+    val timeline: String,
+    /** 真正录到声音的累计时长（多次开合 App 时小于 durationMs） */
+    val recordedMs: Long = durationMs,
+    /** 这一夜一共开了几次监测 */
+    val sessionCount: Int = 1
 ) {
     fun timelineValues(): IntArray {
         if (timeline.isBlank()) return IntArray(0)
         return timeline.split(",").mapNotNull { it.trim().toIntOrNull() }.toIntArray()
     }
+
+    /** 展示用有效时长；老数据没有 recorded_ms 时退回 durationMs */
+    fun effectiveRecordedMs(): Long = if (recordedMs > 0) recordedMs else durationMs
 }
 
 /**

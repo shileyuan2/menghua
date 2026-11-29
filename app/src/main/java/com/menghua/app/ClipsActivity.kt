@@ -15,6 +15,7 @@ import com.menghua.app.data.RecordRepository
 import com.menghua.app.data.SoundEvent
 import com.menghua.app.data.SoundType
 import com.menghua.app.ui.ClipAdapter
+import com.menghua.app.util.Fmt
 import java.io.File
 
 class ClipsActivity : AppCompatActivity() {
@@ -44,6 +45,8 @@ class ClipsActivity : AppCompatActivity() {
         allEvents = repo.events(night.id)
         tvCount = findViewById(R.id.tvCount)
         tvEmpty = findViewById(R.id.tvEmpty)
+        findViewById<TextView>(R.id.tvNight).text =
+            "${Fmt.date(night.startedAt)} ${Fmt.time(night.startedAt)}–${Fmt.time(night.endedAt)}"
 
         adapter = ClipAdapter(night.startedAt, ::playEvent, ::shareEvent)
         val recycler = findViewById<RecyclerView>(R.id.recyclerClips)
@@ -51,6 +54,8 @@ class ClipsActivity : AppCompatActivity() {
         recycler.adapter = adapter
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
+        // 这是具体某一夜的片段详情：高亮“片段”，但再点“片段”去所有录音的存档列表。
+        BottomNav.bind(this, BottomNav.CLIPS, current = null)
 
         findViewById<View>(R.id.filterAll).setOnClickListener { applyFilter(null) }
         findViewById<View>(R.id.filterDream).setOnClickListener { applyFilter(SoundType.DREAM) }
