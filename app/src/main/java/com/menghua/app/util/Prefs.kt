@@ -16,6 +16,7 @@ object Prefs {
     private const val KEY_AUTO_SCREEN_OFF = "auto_screen_off"
     private const val KEY_AUTO_UPDATE = "auto_update"
     private const val KEY_UPDATE_URL = "update_url"
+    private const val DEFAULT_UPDATE_URL = "github:shileyuan2/menghua"
     private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
     private const val KEY_PENDING_APK = "pending_apk"
     private const val KEY_PENDING_VERSION_CODE = "pending_version_code"
@@ -80,7 +81,7 @@ object Prefs {
     }
 
     fun updateUrl(context: Context): String =
-        context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getString(KEY_UPDATE_URL, "").orEmpty()
+        context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getString(KEY_UPDATE_URL, DEFAULT_UPDATE_URL).orEmpty()
 
     fun setUpdateUrl(context: Context, value: String) {
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putString(KEY_UPDATE_URL, value).apply()

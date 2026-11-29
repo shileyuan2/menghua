@@ -2,11 +2,11 @@
 
 一个只在本机运行的睡眠声音记录 App：整夜监听、自动抓取梦话与鼾声/咳嗽/磨牙等声音、生成睡眠评分与趋势。所有音频与数据保存在手机私有目录，不上传服务器。
 
-当前版本：**1.2.0**（versionCode 3）
+当前版本：**1.2.1**（versionCode 4）
 
 ## 直接安装
 
-安装包：`梦话-1.2.0.apk`（Debug 签名，可直接覆盖安装到 1.0.0 / 1.1.0 上，数据保留）
+安装包：`梦话-1.2.1.apk`（Debug 签名，可直接覆盖安装到 1.0.0 / 1.1.0 / 1.2.0 上，数据保留）
 
 要求：Android 8.0（API 26）及以上，需要麦克风。
 
@@ -71,22 +71,25 @@ python3 tools/make_update_manifest.py \
 
 把 APK 与 `update.json` 上传到同一目录，然后在 App「设置 → 应用更新 → 更新通道」填入 `update.json` 的地址即可。以后每次发版只替换这两个文件（地址保持不变），已安装的设备会在一天内自动发现并下载。
 
-### 用 GitHub Releases 当更新通道（推荐）
+### GitHub Releases 更新通道（已启用）
 
-工程里已经带好 `.github/workflows/release.yml`，不需要再维护 `update.json`：
+线上仓库：<https://github.com/shileyuan2/menghua>
 
-1. 在 GitHub 新建一个 **public** 仓库，把本工程推上去。
-2. 签名必须先解决（否则 Actions 生成的 APK 装不上旧版本）：
-   - **最省事**：不用 Actions，直接用我们打好的 APK 手动发 Release（签名与旧版一致）。
-   - **自动构建**：在仓库 Settings → Secrets and variables → Actions 新增 Secret，名称 `ANDROID_DEBUG_KEYSTORE_BASE64`，值为 `签名密钥-base64.txt` 里的整行内容。工作流会恢复同一把 key 再构建。
-3. 每次发版前改 `app/build.gradle.kts`：`versionCode` +1、`versionName` 改成新版本号，提交。
-4. 打 tag 并推送：`git tag v1.2.0 && git push origin v1.2.0`。
-5. Actions 会自动构建 debug APK，创建 Release 并上传 `menghua-v1.2.0.apk`；手动发版则在 GitHub 网页新建同 tag 的 Release，上传 APK。
-6. App「设置 → 应用更新 → 更新通道」填：`github:你的用户名/仓库名`，例如 `github:silence/menghua`。
-7. App 会请求 `https://api.github.com/repos/用户名/仓库名/releases/latest`，用 tag 判断版本、取 Release 里的 `.apk` 附件下载，签名/包名/版本号校验照旧。
-8. Release 说明里可以写 `versionCode: 4`；不写就按“已安装 versionCode + 1”做最低校验。
+1.2.1 起 App 内置默认更新通道 `github:shileyuan2/menghua`，装好即自动检查，不需要再填地址。
 
-注意：GitHub 在国内访问可能不稳定（api.github.com 与下载域名都可能被墙/限速）；仓库必须是 public；未登录 API 限每小时 60 次，App 每天检查一次足够。若下载经常失败，换成国内对象存储或自建 https 静态目录更稳。
+发版流程（本地签名，签名与旧版一致）：
+
+1. 改 `app/build.gradle.kts`：`versionCode` +1、`versionName` 改成新版本号。
+2. 构建：`gradle assembleDebug`。
+3. 上传：`python3 tools/publish_release.py --repo shileyuan2/menghua --tag v1.2.1 --apk menghua-v1.2.1.apk --name "梦话 1.2.1" --notes-file release-notes.md`
+4. 脚本会创建/更新 Release、上传 APK、回读 `releases/latest` 验证。
+5. Release 说明里写 `versionCode: 4`，App 用它做最低版本校验；不写就按“已安装 versionCode + 1”。
+
+App 请求 `https://api.github.com/repos/shileyuan2/menghua/releases/latest`，取 tag 判断版本、下载 `.apk` 附件，签名/包名/版本号校验照旧。
+
+工程里的 `.github/workflows/release.yml` 是可选方案：推 workflow 文件需要 Token 带 `workflow` 权限，并在仓库 Secrets 配置 `ANDROID_DEBUG_KEYSTORE_BASE64`；不用 Actions 时忽略即可。
+
+注意：GitHub 在国内访问可能不稳定（api.github.com 与下载域名都可能被墙/限速）；仓库必须 public。若下载经常失败，可换国内对象存储。
 
 **能力边界**：Android 不允许普通应用“零点击静默安装”，下载完成后必须由用户在系统弹窗里点一次“安装”。要做到完全静默，需要系统签名、设备所有者（Device Owner/MDM）或 Root 权限；这类方案不适合个人侧载 App。
 
