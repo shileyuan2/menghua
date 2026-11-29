@@ -100,7 +100,7 @@
     <string name="settings_storage_used">已用空间</string>
     <string name="settings_privacy_row">音频保存位置</string>
     <string name="settings_privacy_value">仅本机</string>
-    <string name="settings_privacy_tip">所有录音、事件与报告都只保存在这台手机的私有目录，不会上传服务器，也不会分享给第三方。覆盖升级不会清空历史数据，启动时还会自动生成数据库快照；只有手动卸载 App 才会删除。</string>
+    <string name="settings_privacy_tip">所有录音、事件与报告都只保存在这台手机的私有目录，不会上传服务器，也不会分享给第三方。覆盖升级不会清空历史数据，启动时还会自动生成数据库快照；只有手动卸载 App 或点“清除全部记录”才会删除。</string>
     <string name="settings_clear">清除全部记录</string>
     <string name="settings_clear_confirm">确定删除本机全部录音与报告？此操作不可恢复。</string>
     <string name="settings_clear_done">已清除全部记录</string>
