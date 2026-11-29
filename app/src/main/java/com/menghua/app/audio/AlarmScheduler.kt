@@ -35,7 +35,17 @@ object AlarmScheduler {
             val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                 alarmManager.canScheduleExactAlarms()
             if (canExact) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+                // 用“闹钟”语义排程：系统会把它当作真正的闹钟，在 Doze/锁屏下也尽量准时唤醒。
+                val showIntent = PendingIntent.getActivity(
+                    context,
+                    action.hashCode(),
+                    Intent(context, com.menghua.app.MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                alarmManager.setAlarmClock(
+                    AlarmManager.AlarmClockInfo(triggerAt, showIntent),
+                    pending
+                )
             } else {
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
             }

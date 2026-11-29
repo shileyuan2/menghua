@@ -81,10 +81,14 @@ class ScoreRingView @JvmOverloads constructor(
             canvas.drawArc(centerRect, -90f, sweep, false, progressPaint)
         }
 
-        scorePaint.textSize = sp(if (value == null) 40 else 54)
+        scorePaint.textSize = if (value == null) {
+            min(sp(40), width * 0.30f)
+        } else {
+            min(sp(54), width * 0.36f)
+        }
         canvas.drawText(value?.toString() ?: "--", cx, cy + scorePaint.textSize / 3f, scorePaint)
 
-        labelPaint.textSize = sp(13)
+        labelPaint.textSize = min(sp(13), width * 0.09f)
         canvas.drawText(label, cx, cy + scorePaint.textSize / 2f + dp(22), labelPaint)
     }
 

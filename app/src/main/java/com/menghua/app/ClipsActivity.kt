@@ -1,9 +1,6 @@
 package com.menghua.app
 
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.view.View
@@ -11,14 +8,12 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.menghua.app.data.RecordRepository
 import com.menghua.app.data.SoundEvent
 import com.menghua.app.data.SoundType
-import com.menghua.app.transcribe.OfflineTranscriberWorker
 import com.menghua.app.ui.ClipAdapter
 import com.menghua.app.util.Fmt
 import java.io.File
@@ -35,13 +30,6 @@ class ClipsActivity : AppCompatActivity() {
     private var filterType: String? = null
     private var player: MediaPlayer? = null
     private var playingId = -1L
-    private var registered = false
-
-    private val transcriptReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            reloadEvents()
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,35 +67,11 @@ class ClipsActivity : AppCompatActivity() {
         findViewById<View>(R.id.filterNoise).setOnClickListener { applyFilter(SoundType.NOISE) }
 
         applyFilter(null)
-        OfflineTranscriberWorker.submit(this, currentNightId)
-    }
-
-    override fun onStart() {
-        super.onStart()
-        if (!registered) {
-            ContextCompat.registerReceiver(
-                this,
-                transcriptReceiver,
-                IntentFilter(OfflineTranscriberWorker.ACTION_UPDATED),
-                ContextCompat.RECEIVER_NOT_EXPORTED
-            )
-            registered = true
-        }
     }
 
     override fun onStop() {
         stopPlayback()
-        if (registered) {
-            runCatching { unregisterReceiver(transcriptReceiver) }
-            registered = false
-        }
         super.onStop()
-    }
-
-    private fun reloadEvents() {
-        if (currentNightId <= 0) return
-        allEvents = repo.events(currentNightId)
-        applyFilter(filterType)
     }
 
     private fun applyFilter(type: String?) {

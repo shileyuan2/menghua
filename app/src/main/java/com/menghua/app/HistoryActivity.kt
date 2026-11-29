@@ -22,7 +22,6 @@ import com.menghua.app.audio.RecordingState
 import com.menghua.app.data.RecordRepository
 import com.menghua.app.data.SleepDay
 import com.menghua.app.export.NightExporter
-import com.menghua.app.transcribe.OfflineTranscriberWorker
 import com.menghua.app.ui.NightHistoryAdapter
 import com.menghua.app.util.Prefs
 import kotlinx.coroutines.Dispatchers
@@ -92,7 +91,6 @@ class HistoryActivity : AppCompatActivity() {
             val data = withContext(Dispatchers.IO) {
                 if (!RecordingState.isRunning) {
                     runCatching { repo.consolidateNights() }
-                    OfflineTranscriberWorker.submit(this@HistoryActivity)
                 }
                 val nights = repo.nights(1000)
                 nights to repo.eventCounts()

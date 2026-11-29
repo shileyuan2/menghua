@@ -16,7 +16,6 @@ object Prefs {
     private const val KEY_AUTO_SCREEN_OFF = "auto_screen_off"
     private const val KEY_AUTO_UPDATE = "auto_update"
     private const val KEY_UPDATE_URL = "update_url"
-    private const val KEY_OFFLINE_TRANSCRIBE = "offline_transcribe"
     private const val DEFAULT_UPDATE_URL = "github:shileyuan2/menghua"
     private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
     private const val KEY_PENDING_APK = "pending_apk"
@@ -72,14 +71,6 @@ object Prefs {
 
     fun setAutoScreenOff(context: Context, value: Boolean) {
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_AUTO_SCREEN_OFF, value).apply()
-    }
-
-    /** 纯离线普通话转写，默认开启；模型随 APK 打包，不联网。 */
-    fun offlineTranscribe(context: Context): Boolean =
-        context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getBoolean(KEY_OFFLINE_TRANSCRIBE, true)
-
-    fun setOfflineTranscribe(context: Context, value: Boolean) {
-        context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_OFFLINE_TRANSCRIBE, value).apply()
     }
 
     fun autoUpdate(context: Context): Boolean =

@@ -7,11 +7,22 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.animation.ValueAnimator
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
+import android.text.style.TypefaceSpan
 import android.view.View
+import android.view.animation.LinearInterpolator
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,14 +38,13 @@ import com.menghua.app.data.RecordRepository
 import com.menghua.app.data.SleepScore
 import com.menghua.app.data.SoundEvent
 import com.menghua.app.data.SoundType
-import com.menghua.app.data.TranscriptStatus
 import com.menghua.app.power.ScreenLocker
-import com.menghua.app.transcribe.OfflineTranscriberWorker
 import com.menghua.app.update.ApkInstaller
 import com.menghua.app.update.UpdateManager
 import com.menghua.app.util.Fmt
 import com.menghua.app.util.Prefs
-import com.menghua.app.view.WeeklyChartView
+import com.menghua.app.weather.WeatherInfo
+import com.menghua.app.weather.WeatherRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -64,11 +74,38 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statDuration: TextView
     private lateinit var statDream: TextView
     private lateinit var statSnore: TextView
-    private lateinit var weeklyChart: WeeklyChartView
-    private lateinit var tvWeeklySummary: TextView
-    private lateinit var tvTip: TextView
     private lateinit var btnToggle: MaterialButton
     private lateinit var autoHint: TextView
+
+    private lateinit var weatherScroll: HorizontalScrollView
+    private lateinit var weatherTrack: LinearLayout
+    private lateinit var tvWeatherA: TextView
+    private lateinit var tvWeatherB: TextView
+    private var weatherAnimator: ValueAnimator? = null
+    private var weatherLoadedAt = 0L
+    private var weatherLoading = false
+
+    private lateinit var tvDailyQuoteLine: TextView
+    private lateinit var tvDailyQuoteSub: TextView
+    private lateinit var tvDailyQuoteWhisper: TextView
+    private lateinit var tvDailyQuoteAuthor: TextView
+    private var dailyQuoteIndex = 0
+
+    private data class DailyQuote(
+        val first: String,
+        val second: String,
+        val sub: String,
+        val author: String,
+        val whisper: String
+    )
+
+    private val dailyQuotes = listOf(
+        DailyQuote("今夜月明", "人尽望", "不知秋思落谁家", "王建 ·《十五夜望月》", "愿你今夜，睡个好觉。"),
+        DailyQuote("但愿人长久", "千里共婵娟", "", "苏轼 ·《水调歌头》", "读完这一句，就把手机放下。"),
+        DailyQuote("夜阑卧听风吹雨", "铁马冰河入梦来", "", "陆游 ·《十一月四日风雨大作》", "把今天的念头留在今天，明天再想。"),
+        DailyQuote("枕上诗书闲处好", "门前风景雨来佳", "", "李清照 ·《摊破浣溪沙》", "把睡前的时间，留一点给自己。"),
+        DailyQuote("人生天地之间", "若白驹之过隙", "忽然而已", "庄子 ·《知北游》", "今晚不赶时间，慢慢睡。")
+    )
 
     private var quoteEvent: SoundEvent? = null
     private var player: MediaPlayer? = null
@@ -122,11 +159,18 @@ class MainActivity : AppCompatActivity() {
         statDuration = findViewById(R.id.statDuration)
         statDream = findViewById(R.id.statDream)
         statSnore = findViewById(R.id.statSnore)
-        weeklyChart = findViewById(R.id.weeklyChart)
-        tvWeeklySummary = findViewById(R.id.tvWeeklySummary)
-        tvTip = findViewById(R.id.tvTip)
         btnToggle = findViewById(R.id.btnToggle)
         autoHint = findViewById(R.id.autoHint)
+
+        weatherScroll = findViewById(R.id.weatherScroll)
+        weatherTrack = findViewById(R.id.weatherTrack)
+        tvWeatherA = findViewById(R.id.tvWeatherA)
+        tvWeatherB = findViewById(R.id.tvWeatherB)
+
+        tvDailyQuoteLine = findViewById(R.id.tvDailyQuoteLine)
+        tvDailyQuoteSub = findViewById(R.id.tvDailyQuoteSub)
+        tvDailyQuoteWhisper = findViewById(R.id.tvDailyQuoteWhisper)
+        tvDailyQuoteAuthor = findViewById(R.id.tvDailyQuoteAuthor)
 
         val openReportViews = listOf(
             findViewById<View>(R.id.scoreBlock), tvHeadline1, tvHeadline2, tvIntro
@@ -135,16 +179,24 @@ class MainActivity : AppCompatActivity() {
         quoteCard.setOnClickListener { toggleQuote() }
         btnPlayQuote.setOnClickListener { toggleQuote() }
         btnToggle.setOnClickListener { onToggle() }
+        findViewById<TextView>(R.id.btnNextQuote).setOnClickListener {
+            dailyQuoteIndex = (dailyQuoteIndex + 1) % dailyQuotes.size
+            renderDailyQuote()
+        }
 
         BottomNav.bind(this, BottomNav.HOME)
+        renderDailyQuote()
+        refreshWeatherIfNeeded()
 
         // 启动时顺带检查一次更新（有 12 小时节流，不会频繁请求）
         UpdateManager.autoCheck(this)
+        armNightGuard()
     }
 
     override fun onResume() {
         super.onResume()
         maybePromptPendingUpdate()
+        armNightGuard()
         if (autoLockPending && Prefs.autoScreenOff(this) &&
             RecordingState.isRunning && ScreenLocker.isEnabled(this)
         ) {
@@ -153,15 +205,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 自动开始必须在 App 还可见时先把麦克风前台服务立起来。
+     * Android 14 起后台不能新建麦克风 FGS，否则闹钟响了也会被系统拒绝。
+     */
+    private fun armNightGuard() {
+        if (!Prefs.autoStart(this)) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED
+        ) return
+        RecordingService.startGuard(this)
+        btnToggle.postDelayed({ refresh() }, 600)
+    }
+
     override fun onStart() {
         super.onStart()
+        refreshWeatherIfNeeded()
         if (!registered) {
             ContextCompat.registerReceiver(
                 this,
                 stateReceiver,
                 IntentFilter().apply {
                     addAction(RecordingService.ACTION_STATE)
-                    addAction(OfflineTranscriberWorker.ACTION_UPDATED)
                 },
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
@@ -172,6 +237,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         stopPlayback()
+        weatherAnimator?.cancel()
+        weatherAnimator = null
         if (registered) {
             runCatching { unregisterReceiver(stateReceiver) }
             registered = false
@@ -310,7 +377,7 @@ class MainActivity : AppCompatActivity() {
         val now = System.currentTimeMillis()
         tvMastheadDate.text = "${dateStamp.format(Date(now))} / ${Fmt.week(now)}"
 
-        btnToggle.text = if (running) getString(R.string.home_stop) else "今晚开始记录"
+        btnToggle.text = if (running) getString(R.string.home_stop) else "开始记录"
         btnToggle.backgroundTintList = ColorStateList.valueOf(
             ContextCompat.getColor(this, if (running) R.color.ink else R.color.primary)
         )
@@ -326,7 +393,12 @@ class MainActivity : AppCompatActivity() {
                 tvStatus.setTextColor(ContextCompat.getColor(this, R.color.text_tertiary))
                 autoHint.text = if (Prefs.autoStart(this)) {
                     val minute = Prefs.autoStartMinute(this)
-                    "今晚 ${String.format("%02d:%02d", minute / 60, minute % 60)} 自动开始 · 开始后自动熄屏"
+                    val time = String.format("%02d:%02d", minute / 60, minute % 60)
+                    if (RecordingState.guardActive) {
+                        "夜间守护已待命 · 今晚 $time 自动开始 · 锁屏也会继续"
+                    } else {
+                        "今晚 $time 自动开始 · 请保持梦话后台运行"
+                    }
                 } else {
                     getString(R.string.home_manual_hint)
                 }
@@ -355,9 +427,6 @@ class MainActivity : AppCompatActivity() {
             statDuration.text = "--"
             statDream.text = "--"
             statSnore.text = "--"
-            weeklyChart.setData(emptyList(), emptyList(), -1)
-            tvWeeklySummary.text = "还没有数据"
-            tvTip.text = "把上床时间固定下来，临睡前 30 分钟放下手机。"
             return
         }
 
@@ -396,15 +465,7 @@ class MainActivity : AppCompatActivity() {
             quoteCard.visibility = View.VISIBLE
             quoteEvent = best
             tvQuoteTime.text = "${Fmt.time(night.startedAt + best.startMs)} / 最清晰片段"
-            tvQuote.text = when {
-                best.transcriptStatus == TranscriptStatus.OK && best.transcript.isNotBlank() ->
-                    "“${best.transcript}”"
-                best.transcriptStatus == TranscriptStatus.PENDING ->
-                    "正在本机离线转写这段梦话…"
-                best.transcriptStatus == TranscriptStatus.EMPTY ->
-                    "这段没有识别到普通话，点开可以听原声。"
-                else -> "昨夜最清晰的一段梦话录音，点开听听。"
-            }
+            tvQuote.text = "昨夜最清晰的一段梦话录音，点开听听。"
             tvQuoteDur.text = Fmt.clock(best.durationMs)
         } else {
             quoteCard.visibility = View.GONE
@@ -415,19 +476,128 @@ class MainActivity : AppCompatActivity() {
         statDream.text = "${night.dreamCount} 段"
         statSnore.text = "${night.snoreMinutes} 分"
 
-        val recent = nights.reversed()
-        weeklyChart.setData(
-            recent.map { Fmt.week(it.startedAt) },
-            recent.map { it.score },
-            recent.lastIndex
-        )
-        val avg = if (nights.isEmpty()) 0 else nights.sumOf { it.score } / nights.size
-        tvWeeklySummary.text = "昨夜 ${night.score} · 平均 $avg"
+    }
 
-        tvTip.text = when {
-            avg < 70 -> "本周平均偏低，今晚试着提前 30 分钟上床，房间保持安静。"
-            night.snoreMinutes >= 30 -> "鼾声偏多，今晚试着侧卧入睡，并把枕头垫高一点。"
-            else -> "把上床时间固定下来，临睡前 30 分钟放下手机。"
+    private fun renderDailyQuote() {
+        val quote = dailyQuotes[dailyQuoteIndex]
+        val text = SpannableString("${quote.first}\n${quote.second}")
+        val lineBreak = text.indexOf('\n')
+        if (lineBreak >= 0) {
+            text.setSpan(
+                ForegroundColorSpan(ContextCompat.getColor(this, R.color.primary)),
+                lineBreak + 1, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        tvDailyQuoteLine.text = text
+        tvDailyQuoteSub.text = quote.sub
+        tvDailyQuoteSub.visibility = if (quote.sub.isBlank()) View.GONE else View.VISIBLE
+        tvDailyQuoteWhisper.text = quote.whisper
+        tvDailyQuoteAuthor.text = quote.author
+    }
+
+    private fun refreshWeatherIfNeeded() {
+        if (weatherLoading) return
+        val now = System.currentTimeMillis()
+        if (now - weatherLoadedAt < 30 * 60 * 1000L) {
+            startWeatherTicker()
+            return
+        }
+        weatherLoading = true
+        lifecycleScope.launch {
+            val info = WeatherRepository.fetch(this@MainActivity)
+            weatherLoading = false
+            if (info != null) {
+                weatherLoadedAt = System.currentTimeMillis()
+                renderWeather(info)
+            } else if (weatherLoadedAt == 0L) {
+                setWeatherText(fallbackWeatherText())
+            }
+        }
+    }
+
+    private fun renderWeather(info: WeatherInfo) {
+        val sb = SpannableStringBuilder()
+        appendPlain(sb, "明日 · ")
+        appendStrong(sb, info.city)
+        sb.append("  ")
+        appendStrong(sb, info.condition)
+        sb.append("  ")
+        appendSpan(sb, "${info.minTemp}–${info.maxTemp}℃", R.color.primary, 1.0f, true)
+        sb.append("  ·  建议 ")
+        appendStrong(sb, info.advice)
+        info.humidity?.let {
+            sb.append("  ·  湿度 ")
+            appendMeta(sb, "$it%")
+        }
+        info.sunrise?.let {
+            sb.append("  ·  日出 ")
+            appendMeta(sb, it)
+        }
+        info.air?.let {
+            sb.append("  ·  空气 ")
+            appendMeta(sb, it)
+        }
+        setWeatherText(sb)
+    }
+
+    private fun fallbackWeatherText(): CharSequence =
+        "明日天气暂不可用  ·  连上网络后会自动更新本地天气与穿衣建议"
+
+    private fun appendStrong(sb: SpannableStringBuilder, text: String) {
+        appendSpan(sb, text, R.color.text_primary, 1.0f, true)
+    }
+
+    private fun appendMeta(sb: SpannableStringBuilder, text: String) {
+        appendSpan(sb, text, R.color.text_tertiary, 0.84f, true)
+    }
+
+    private fun appendPlain(sb: SpannableStringBuilder, text: String) {
+        appendSpan(sb, text, R.color.text_secondary, 1.0f, false)
+    }
+
+    private fun appendSpan(
+        sb: SpannableStringBuilder,
+        text: String,
+        colorRes: Int,
+        sizeScale: Float,
+        sans: Boolean
+    ) {
+        val start = sb.length
+        sb.append(text)
+        val end = sb.length
+        val color = ContextCompat.getColor(this, colorRes)
+        sb.setSpan(ForegroundColorSpan(color), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (sizeScale != 1.0f) {
+            sb.setSpan(RelativeSizeSpan(sizeScale), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        if (sans) {
+            sb.setSpan(TypefaceSpan("sans-serif"), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    private fun setWeatherText(text: CharSequence) {
+        tvWeatherA.text = text
+        tvWeatherB.text = text
+        startWeatherTicker()
+    }
+
+    private fun startWeatherTicker() {
+        weatherAnimator?.cancel()
+        weatherAnimator = null
+        weatherScroll.post {
+            val first = weatherTrack.getChildAt(0) ?: return@post
+            val width = first.width
+            if (width <= 0) return@post
+            weatherScroll.scrollTo(0, 0)
+            weatherAnimator = ValueAnimator.ofInt(0, width).apply {
+                duration = (width * 18L).coerceIn(12_000L, 30_000L)
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.RESTART
+                interpolator = LinearInterpolator()
+                addUpdateListener { weatherScroll.scrollTo(it.animatedValue as Int, 0) }
+                start()
+            }
         }
     }
 

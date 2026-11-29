@@ -11,13 +11,9 @@ android {
         applicationId = "com.menghua.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.5.0"
+        versionCode = 12
+        versionName = "1.5.5"
         resourceConfigurations += listOf("zh", "en")
-        ndk {
-            // Vosk 自带多架构 so；只保留手机常用的两种，避免 APK 无谓变大。
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
-        }
     }
 
     buildTypes {
@@ -52,7 +48,5 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
-    // 纯离线中文语音识别（Vosk，模型随 APK 打包，不联网、不上传）
-    implementation("com.alphacephei:vosk-android:0.3.47")
     testImplementation("junit:junit:4.13.2")
 }

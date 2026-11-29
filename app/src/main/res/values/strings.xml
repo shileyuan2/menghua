@@ -9,7 +9,7 @@
     <string name="nav_settings">设置</string>
 
     <string name="home_title">梦话</string>
-    <string name="home_start">开始睡眠</string>
+    <string name="home_start">开始记录</string>
     <string name="home_stop">结束监测</string>
     <string name="home_auto_hint">今晚 %1$s 自动开始</string>
     <string name="home_manual_hint">点开始后把手机放在床头，息屏即可</string>
@@ -56,12 +56,6 @@
     <string name="history_score_unit">睡眠分</string>
     <string name="clips_night">%1$s · %2$s</string>
 
-    <string name="transcript_waiting">等待离线转写…</string>
-    <string name="transcript_pending">正在本机离线转写…</string>
-    <string name="transcript_failed">这段没转写成功</string>
-    <string name="transcript_empty">没有识别到普通话</string>
-    <string name="settings_offline_transcribe">离线普通话转写</string>
-    <string name="settings_offline_transcribe_tip">只在本机识别梦话，不上传音频；支持普通话，不识别陕西话</string>
 
     <string name="export_entry">导出</string>
     <string name="export_title">按日期打包录音</string>
@@ -140,7 +134,7 @@
     <string name="settings_keep_days_value">%1$d 天</string>
     <string name="settings_keep_forever">永久</string>
     <string name="settings_disclaimer">睡眠分析基于声音估算，不构成医疗建议。</string>
-    <string name="settings_version">梦话 1.2.0 · 本地版</string>
+    <string name="settings_version">梦话 1.5.5 · 本地版</string>
 
     <string name="dialog_sensitivity">选择灵敏度</string>
     <string name="dialog_keep_days">保留多久的录音</string>

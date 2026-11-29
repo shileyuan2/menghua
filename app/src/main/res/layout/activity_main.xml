@@ -30,17 +30,19 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="serif"
-                    android:letterSpacing="0.04"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.03"
                     android:text="梦话日报"
                     android:textColor="@color/text_primary"
-                    android:textSize="28sp"
+                    android:textSize="31sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.18"
-                    android:text="MORNING EDITION"
+                    android:layout_marginTop="3dp"
+                    android:letterSpacing="0.08"
+                    android:text="记录每一句梦话，读懂每一夜睡眠"
                     android:textColor="@color/text_tertiary"
                     android:textSize="8sp" />
             </LinearLayout>
@@ -64,6 +66,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
+                    android:gravity="end"
                     android:text="设备就绪"
                     android:textColor="@color/text_tertiary"
                     android:textSize="9sp" />
@@ -75,133 +78,133 @@
             android:layout_height="1dp"
             android:background="@color/text_primary" />
 
-        <ScrollView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:clipToPadding="false"
-            android:fillViewport="true"
-            android:scrollbars="none">
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
 
+            <!-- 大评分 -->
             <LinearLayout
+                android:id="@+id/scoreBlock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp">
-
-                <!-- 大评分 -->
-                <LinearLayout
-                    android:id="@+id/scoreBlock"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="bottom"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvScore"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="serif"
-                        android:includeFontPadding="false"
-                        android:text="--"
-                        android:textColor="@color/text_primary"
-                        android:textSize="86sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_marginBottom="13dp"
-                        android:text="/100"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
-
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="10dp"
-                        android:gravity="end"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/tvPercentile"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="end"
-                            android:text="等待第一夜"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
-
-                        <TextView
-                            android:id="@+id/tvStreak"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:gravity="end"
-                            android:text=""
-                            android:textColor="@color/text_tertiary"
-                            android:textSize="9sp" />
-                    </LinearLayout>
-                </LinearLayout>
+                android:background="?attr/selectableItemBackground"
+                android:gravity="bottom"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tvScoreCaption"
+                    android:id="@+id/tvScore"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="昨夜睡眠评分 / 100"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-
-                <!-- 标题 -->
-                <TextView
-                    android:id="@+id/tvHeadline1"
-                    style="@style/TextHeadline"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="还没有" />
-
-                <TextView
-                    android:id="@+id/tvHeadline2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
                     android:fontFamily="serif"
-                    android:lineSpacingExtra="2dp"
-                    android:text="昨夜记录"
-                    android:textColor="@color/primary"
-                    android:textSize="34sp"
+                    android:includeFontPadding="false"
+                    android:text="--"
+                    android:textColor="@color/text_primary"
+                    android:textSize="64sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvIntro"
-                    style="@style/TextBody"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="今晚点下面的按钮，开始第一夜的记录。" />
+                    android:layout_marginStart="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="/100"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
 
-                <!-- 最清晰片段 -->
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
                 <LinearLayout
-                    android:id="@+id/quoteCard"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_quote"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="end"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvPercentile"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:text="等待第一夜"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/tvStreak"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:gravity="end"
+                        android:text=""
+                        android:textColor="@color/text_tertiary"
+                        android:textSize="8sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvScoreCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="昨夜睡眠评分 / 100"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
+
+            <!-- 标题 -->
+            <TextView
+                android:id="@+id/tvHeadline1"
+                style="@style/TextHeadline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="还没有"
+                android:textSize="24sp" />
+
+            <TextView
+                android:id="@+id/tvHeadline2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:lineSpacingExtra="2dp"
+                android:text="昨夜记录"
+                android:textColor="@color/primary"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvIntro"
+                style="@style/TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="今晚点下面的按钮，开始第一夜的记录。" />
+
+            <!-- 最清晰片段，黑色录音卡 -->
+            <FrameLayout
+                android:id="@+id/quoteCard"
+                android:layout_width="match_parent"
+                android:layout_height="148dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_quote"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:orientation="vertical"
                     android:paddingStart="14dp"
-                    android:paddingTop="11dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="12dp"
-                    android:visibility="gone">
+                    android:paddingTop="13dp"
+                    android:paddingEnd="84dp"
+                    android:paddingBottom="12dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -230,245 +233,352 @@
                         android:id="@+id/tvQuote"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:fontFamily="serif"
-                        android:text="昨夜最清晰的一段梦话录音"
-                        android:textColor="#F5EFE3"
-                        android:textSize="16sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:fontFamily="serif"
+                        android:text="昨夜最清晰的一段梦话录音，点开听听。"
+                        android:textColor="#F5EFE3"
+                        android:textSize="14sp" />
 
-                        <ImageButton
-                            android:id="@+id/btnPlayQuote"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:background="@drawable/bg_quote_play"
-                            android:contentDescription="播放梦话片段"
-                            android:padding="9dp"
-                            android:src="@drawable/ic_play"
-                            android:tint="#FFFFFF" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:text="点击试听 · 音频只在本机"
-                            android:textColor="#B8AA95"
-                            android:textSize="9sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- 三格数据 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:orientation="horizontal"
-                    android:paddingTop="9dp"
-                    android:paddingBottom="9dp">
-
-                    <View
+                    <Space
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_gravity="top"
-                        android:background="@color/divider" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/statDuration"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="serif"
-                            android:text="--"
-                            android:textColor="@color/text_primary"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="睡眠时长"
-                            android:textColor="@color/text_tertiary"
-                            android:textSize="8sp" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/divider" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/statDream"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="serif"
-                            android:text="--"
-                            android:textColor="@color/text_primary"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="梦话"
-                            android:textColor="@color/text_tertiary"
-                            android:textSize="8sp" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/divider" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/statSnore"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="serif"
-                            android:text="--"
-                            android:textColor="@color/text_primary"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="鼾声"
-                            android:textColor="@color/text_tertiary"
-                            android:textSize="8sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="2dp"
-                    android:background="@color/divider" />
-
-                <!-- 本周评分 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            style="@style/TextSection"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="本周评分" />
-
-                        <TextView
-                            android:id="@+id/tvWeeklySummary"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="还没有数据"
-                            android:textColor="@color/text_tertiary"
-                            android:textSize="9sp" />
-                    </LinearLayout>
-
-                    <com.menghua.app.view.WeeklyChartView
-                        android:id="@+id/weeklyChart"
-                        android:layout_width="match_parent"
-                        android:layout_height="62dp"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-
-                <!-- 今晚建议 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal"
-                    android:paddingTop="9dp">
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_gravity="top"
-                        android:background="@color/divider" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="点击试听 · 音频只在本机"
+                        android:textColor="#B8AA95"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnPlayQuote"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="17dp"
+                    android:background="@drawable/bg_quote_play"
+                    android:contentDescription="播放梦话片段"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_play"
+                    android:tint="#FFFFFF" />
+            </FrameLayout>
+
+            <!-- 三格数据，整格居中 -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/statDuration"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="serif"
-                        android:text="今晚建议"
-                        android:textColor="@color/primary"
-                        android:textSize="10sp"
+                        android:gravity="center"
+                        android:text="--"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvTip"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:lineSpacingExtra="3dp"
-                        android:text="把上床时间固定下来，临睡前 30 分钟放下手机。"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="睡眠时长"
+                        android:textColor="@color/text_tertiary"
+                        android:textSize="8sp" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/divider" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/statDream"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:gravity="center"
+                        android:text="--"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="梦话"
+                        android:textColor="@color/text_tertiary"
+                        android:textSize="8sp" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/divider" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/statSnore"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:gravity="center"
+                        android:text="--"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="鼾声"
+                        android:textColor="@color/text_tertiary"
+                        android:textSize="8sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="2dp"
+                android:background="@color/divider" />
+
+            <!-- 明日天气单行跑马灯 -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="5dp"
+                android:background="@color/divider" />
+
+            <HorizontalScrollView
+                android:id="@+id/weatherScroll"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:fillViewport="true"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/weatherTrack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvWeatherA"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:fontFamily="serif"
+                        android:gravity="center_vertical"
+                        android:includeFontPadding="false"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="28dp"
+                        android:singleLine="true"
+                        android:text="明日天气获取中 · 正在定位本地城市"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/tvWeatherB"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:fontFamily="serif"
+                        android:gravity="center_vertical"
+                        android:includeFontPadding="false"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="28dp"
+                        android:singleLine="true"
                         android:textColor="@color/text_secondary"
                         android:textSize="10sp" />
                 </LinearLayout>
-            </LinearLayout>
-        </ScrollView>
+            </HorizontalScrollView>
+
+            <!-- 每日一句：2/3 高度，右侧淡照片 -->
+            <FrameLayout
+                android:id="@+id/dailyQuoteModule"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_daily_quote">
+
+                <ImageView
+                    android:id="@+id/ivDailyBg"
+                    android:layout_width="190dp"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end|top"
+                    android:alpha="0.27"
+                    android:contentDescription=""
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/quote_bg" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_quote_photo_fade" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:letterSpacing="0.16"
+                            android:text="NIGHT READING"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="8sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.04"
+                            android:text="夜读 · 第 012 期"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="8sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="vertical"
+                        android:paddingEnd="112dp">
+
+                        <TextView
+                            android:id="@+id/tvDailyQuoteLine"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="serif"
+                            android:lineSpacingExtra="2dp"
+                            android:text="今夜月明\n人尽望"
+                            android:textColor="@color/text_primary"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDailyQuoteSub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="serif"
+                            android:text="不知秋思落谁家"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvDailyQuoteWhisper"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="愿你今夜，睡个好觉。"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="9sp" />
+
+                        <TextView
+                            android:id="@+id/tvDailyQuoteAuthor"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="王建 ·《十五夜望月》"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="8sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/divider" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="每晚一句"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="8sp" />
+
+                        <TextView
+                            android:id="@+id/btnNextQuote"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:paddingStart="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="2dp"
+                            android:paddingBottom="3dp"
+                            android:text="换一句 ↻"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="8sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnToggle"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="4dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="2dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:stateListAnimator="@null"
-            android:text="今晚开始记录"
+            android:text="开始记录"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -481,11 +591,11 @@
             android:id="@+id/autoHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:gravity="center"
             android:text="点开始后把手机放在床头，息屏即可"
             android:textColor="@color/text_tertiary"
-            android:textSize="9sp" />
+            android:textSize="8sp" />
 
         <include layout="@layout/view_bottom_nav" />
     </LinearLayout>

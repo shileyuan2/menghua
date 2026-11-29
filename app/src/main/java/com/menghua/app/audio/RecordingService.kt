@@ -18,7 +18,6 @@ import androidx.core.content.ContextCompat
 import com.menghua.app.data.RecordRepository
 import com.menghua.app.data.SleepScore
 import com.menghua.app.data.SoundType
-import com.menghua.app.transcribe.OfflineTranscriberWorker
 import com.menghua.app.util.Fmt
 import com.menghua.app.util.Notifications
 import com.menghua.app.util.Prefs
@@ -35,6 +34,9 @@ object RecordingState {
     @Volatile var nightId = -1L
     @Volatile var eventCount = 0
     @Volatile var dreamCount = 0
+
+    /** 夜间守护：前台服务已提前启动，等待自动开始。 */
+    @Volatile var guardActive = false
 
     fun reset() {
         isRunning = false
@@ -53,6 +55,8 @@ class RecordingService : Service() {
     private val classifier = SoundClassifier()
 
     @Volatile private var running = false
+    /** 只保持前台服务、尚未真正录音。 */
+    @Volatile private var guardOnly = false
     private var audioRecord: AudioRecord? = null
     private var recordThread: Thread? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -109,11 +113,62 @@ class RecordingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_GUARD -> startGuard()
+            ACTION_STOP_GUARD -> stopGuardNow()
             ACTION_START -> begin()
             ACTION_STOP -> stopAndFinalize()
-            else -> if (!running) stopSelf()
+            else -> {
+                // 系统重启服务时 intent 为空：如果开启了自动监测，就恢复到守护待命
+                if (Prefs.autoStart(this)) startGuard() else if (!running) stopSelf()
+            }
         }
-        return START_NOT_STICKY
+        return if (guardOnly && !running) START_STICKY else START_NOT_STICKY
+    }
+
+    /** 在 App 还可见时先把麦克风前台服务建好，供到点直接开录。 */
+    private fun startGuard() {
+        if (running || guardOnly) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            stopSelf()
+            return
+        }
+        try {
+            startForegroundCompatGuard()
+        } catch (t: Throwable) {
+            Log.w(TAG, "夜间守护启动失败", t)
+            Notifications.showTip(
+                this,
+                "夜间守护未开启",
+                "系统拒绝了后台麦克风服务，请在梦话 App 里手动开始，并允许自启动和后台运行。"
+            )
+            stopSelf()
+            return
+        }
+        guardOnly = true
+        RecordingState.guardActive = true
+        broadcastState()
+    }
+
+    private fun stopGuardNow() {
+        if (running) {
+            stopAndFinalize()
+            return
+        }
+        guardOnly = false
+        RecordingState.guardActive = false
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
+        }
+        Notifications.cancelRecording(this)
+        broadcastState()
+        stopSelf()
     }
 
     private fun begin() {
@@ -126,7 +181,26 @@ class RecordingService : Service() {
             return
         }
 
-        startForegroundCompat("正在启动录音…")
+        val wasGuard = guardOnly
+        try {
+            if (wasGuard) {
+                // 服务已经在后台以麦克风前台服务运行，这里只更新通知，不再新建 FGS。
+                Notifications.updateRecording(this, "正在启动录音…")
+            } else {
+                startForegroundCompat("正在启动录音…")
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "前台录音服务启动失败", t)
+            Notifications.showTip(
+                this,
+                "自动监测未开启",
+                "系统拒绝了后台录音。请先打开梦话 App，让“夜间守护”在通知栏待命，再允许自启动和后台运行。"
+            )
+            if (!wasGuard) stopSelf()
+            return
+        }
+        guardOnly = false
+        RecordingState.guardActive = false
         acquireWakeLock()
 
         // 先按“睡眠日”找回同一夜：同一天晚上多次打开 App，会接着上一段继续记。
@@ -400,8 +474,8 @@ class RecordingService : Service() {
     }
 
     private fun stopAndFinalize() {
-        if (!running && nightId <= 0) {
-            stopSelf()
+        if (!running) {
+            stopGuardNow()
             return
         }
         running = false
@@ -459,8 +533,23 @@ class RecordingService : Service() {
         }
 
         releaseWakeLock()
-        // 录音结束、数据落库后，再在本机排队做普通话转写；不联网、不上传。
-        OfflineTranscriberWorker.submit(this, nightId)
+        RecordingState.reset()
+
+        if (Prefs.autoStart(this)) {
+            // 不退出前台服务：继续保持麦克风“占位”，明晚闹钟才能在后台直接开录。
+            guardOnly = true
+            RecordingState.guardActive = true
+            val minute = Prefs.autoStartMinute(this)
+            runCatching {
+                Notifications.updateGuard(
+                    this,
+                    "昨夜已存档；今晚 ${String.format("%02d:%02d", minute / 60, minute % 60)} 自动开始"
+                )
+            }
+            broadcastState()
+            return
+        }
+
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 stopForeground(STOP_FOREGROUND_REMOVE)
@@ -470,7 +559,6 @@ class RecordingService : Service() {
             }
         }
         Notifications.cancelRecording(this)
-        RecordingState.reset()
         broadcastState()
         stopSelf()
     }
@@ -520,6 +608,22 @@ class RecordingService : Service() {
         }
     }
 
+    private fun startForegroundCompatGuard() {
+        val minute = Prefs.autoStartMinute(this)
+        val text = "今晚 ${String.format("%02d:%02d", minute / 60, minute % 60)} 自动开始 · 锁屏也会继续"
+        val notification = Notifications.guard(this, text)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ServiceCompat.startForeground(
+                this,
+                Notifications.RECORDING_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            )
+        } else {
+            startForeground(Notifications.RECORDING_ID, notification)
+        }
+    }
+
     private fun acquireWakeLock() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "menghua:recording").apply {
@@ -535,6 +639,8 @@ class RecordingService : Service() {
 
     override fun onDestroy() {
         running = false
+        guardOnly = false
+        RecordingState.guardActive = false
         runCatching { audioRecord?.stop() }
         if (nightId > 0 && !finalized.get()) {
             Thread { finalizeSession() }.start()
@@ -544,6 +650,8 @@ class RecordingService : Service() {
 
     companion object {
         private const val TAG = "RecordingService"
+        const val ACTION_GUARD = "com.menghua.action.GUARD"
+        const val ACTION_STOP_GUARD = "com.menghua.action.STOP_GUARD"
         const val ACTION_START = "com.menghua.action.START"
         const val ACTION_STOP = "com.menghua.action.STOP"
         const val ACTION_STATE = "com.menghua.RECORDING_STATE"
@@ -568,8 +676,31 @@ class RecordingService : Service() {
                 Notifications.showTip(
                     app,
                     "自动监测未开启",
-                    "系统限制了后台启动录音，请打开梦话 App 手动点击开始。"
+                    "系统限制了后台启动录音。请打开梦话 App，让通知栏出现“夜间守护待命”后再试。"
                 )
+            }
+        }
+
+        /** 必须在 App 可见时调用，提前建立麦克风前台服务。 */
+        fun startGuard(context: Context) {
+            val app = context.applicationContext
+            val intent = Intent(app, RecordingService::class.java).setAction(ACTION_GUARD)
+            try {
+                ContextCompat.startForegroundService(app, intent)
+            } catch (t: Throwable) {
+                Log.w(TAG, "启动夜间守护失败", t)
+                Notifications.showTip(
+                    app,
+                    "夜间守护未开启",
+                    "系统限制了后台麦克风服务，请允许梦话自启动和后台运行。"
+                )
+            }
+        }
+
+        fun stopGuard(context: Context) {
+            val app = context.applicationContext
+            runCatching {
+                app.startService(Intent(app, RecordingService::class.java).setAction(ACTION_STOP_GUARD))
             }
         }
 

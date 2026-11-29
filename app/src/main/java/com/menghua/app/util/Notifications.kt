@@ -80,6 +80,41 @@ object Notifications {
             .build()
     }
 
+    /**
+     * 夜间守护：App 在前台时先把麦克风类型的前台服务立起来，到点直接开始录音。
+     * Android 14 起，后台不能再新建麦克风前台服务，所以必须提前“占位”。
+     */
+    fun guard(context: Context, text: String): Notification {
+        ensureChannels(context)
+        val openIntent = Intent(context, MainActivity::class.java)
+        val openPending = PendingIntent.getActivity(
+            context, 7, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val startIntent = Intent(context, com.menghua.app.audio.RecordingService::class.java)
+            .setAction(com.menghua.app.audio.RecordingService.ACTION_START)
+        val startPending = PendingIntent.getService(
+            context, 8, startIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(context, CHANNEL_RECORDING)
+            .setSmallIcon(R.drawable.ic_moon)
+            .setContentTitle("梦话 · 夜间守护待命")
+            .setContentText(text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openPending)
+            .addAction(0, "立即开始", startPending)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .build()
+    }
+
+    fun updateGuard(context: Context, text: String) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        manager.notify(RECORDING_ID, guard(context, text))
+    }
+
     fun updateRecording(context: Context, text: String) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.notify(RECORDING_ID, recording(context, text))
