@@ -11,8 +11,8 @@ android {
         applicationId = "com.menghua.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 17
-        versionName = "1.5.10"
+        versionCode = 18
+        versionName = "1.5.11"
         resourceConfigurations += listOf("zh", "en")
     }
 

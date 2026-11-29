@@ -26,16 +26,30 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="serif"
-                    android:includeFontPadding="false"
-                    android:letterSpacing="0.045"
-                    android:text="梦话日报"
-                    android:textColor="@color/text_primary"
-                    android:textSize="31sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="27dp"
+                        android:layout_height="27dp"
+                        android:layout_marginEnd="7dp"
+                        android:contentDescription="梦话日报"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_brand_logo" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/quote_hand"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="0.02"
+                        android:text="梦话日报"
+                        android:textColor="@color/text_primary"
+                        android:textSize="31sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -148,40 +162,27 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvScoreCaption"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="昨夜睡眠评分 / 100"
-                android:textColor="@color/text_secondary"
-                android:textSize="9sp" />
-
-            <!-- 标题：左边固定，右边剩余区域水平+垂直居中 -->
+            <!-- 日期/偏差行：右侧空白区域放「X 段梦话」，水平+垂直居中 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="0dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tvHeadlinePrefix"
+                    android:id="@+id/tvScoreCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:fontFamily="@font/quote_serif_bold"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    android:text="你昨晚说了"
-                    android:textColor="@color/text_primary"
-                    android:textSize="23sp" />
+                    android:text="昨夜睡眠评分 / 100"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="9sp" />
 
                 <TextView
                     android:id="@+id/tvHeadlineCount"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:fontFamily="@font/quote_serif_bold"
@@ -193,6 +194,21 @@
                     android:textColor="@color/primary"
                     android:textSize="28sp" />
             </LinearLayout>
+
+            <!-- 「你昨晚说了」留在下面一行，左边 -->
+            <TextView
+                android:id="@+id/tvHeadlinePrefix"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginTop="1dp"
+                android:fontFamily="@font/quote_serif_bold"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:text="你昨晚说了"
+                android:textColor="@color/text_primary"
+                android:textSize="23sp" />
 
             <TextView
                 android:id="@+id/tvIntro"

@@ -38,7 +38,6 @@ import com.menghua.app.data.RecordRepository
 import com.menghua.app.data.SleepScore
 import com.menghua.app.data.SoundEvent
 import com.menghua.app.data.SoundType
-import com.menghua.app.power.ScreenLocker
 import com.menghua.app.update.ApkInstaller
 import com.menghua.app.update.UpdateManager
 import com.menghua.app.util.Fmt
@@ -167,18 +166,11 @@ class MainActivity : AppCompatActivity() {
 
     private var registered = false
 
-    /** 用户点了“开始监测”后，等待录音服务真正跑起来再熄屏 */
-    private var autoLockPending = false
-    private var autoLockRetries = 0
-
     private val dateStamp = SimpleDateFormat("MM.dd", Locale.getDefault())
 
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             refresh()
-            if (autoLockPending && RecordingState.isRunning) {
-                attemptAutoLock()
-            }
         }
     }
 
@@ -258,12 +250,6 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         maybePromptPendingUpdate()
         armNightGuard()
-        if (autoLockPending && Prefs.autoScreenOff(this) &&
-            RecordingState.isRunning && ScreenLocker.isEnabled(this)
-        ) {
-            autoLockPending = false
-            ScreenLocker.lockNow(this)
-        }
     }
 
     /**
@@ -334,43 +320,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startRecording() {
-        autoLockPending = Prefs.autoScreenOff(this)
-        autoLockRetries = 0
         RecordingService.start(this)
         btnToggle.postDelayed({ refresh() }, 400)
-        btnToggle.postDelayed({ attemptAutoLock() }, 1_500)
-    }
-
-    private fun attemptAutoLock() {
-        if (!autoLockPending) return
-        if (!RecordingState.isRunning) {
-            // 服务还在启动，最多重试 5 次
-            if (autoLockRetries++ < 5) {
-                btnToggle.postDelayed({ attemptAutoLock() }, 1_000)
-            }
-            return
-        }
-        if (!ScreenLocker.isEnabled(this)) {
-            // 保持 pending：用户从授权页返回后 onResume 会立即熄屏
-            showScreenOffPermissionDialog()
-            return
-        }
-        autoLockPending = false
-        if (!ScreenLocker.lockNow(this)) {
-            showScreenOffPermissionDialog()
-        }
-    }
-
-    private fun showScreenOffPermissionDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("开启自动熄屏")
-            .setMessage("开始监测后想立刻黑屏，需要先授予「梦话」设备管理权限（仅用于锁屏，不会清除数据或修改密码）。")
-            .setPositiveButton("去开启") { _, _ -> ScreenLocker.requestAdmin(this) }
-            .setNegativeButton("暂不") { _, _ ->
-                autoLockPending = false
-                Prefs.setAutoScreenOff(this, false)
-            }
-            .show()
     }
 
     private fun maybePromptPendingUpdate() {
@@ -523,7 +474,7 @@ class MainActivity : AppCompatActivity() {
             quoteCard.visibility = View.VISIBLE
             quoteEvent = best
             tvQuoteTime.text = "${Fmt.time(night.startedAt + best.startMs)} / 最清晰片段"
-            tvQuote.text = "昨夜最清晰的一段梦话录音，点开听听。"
+            tvQuote.text = "昨夜最清晰的梦话，点开听听。"
             tvQuoteDur.text = Fmt.clock(best.durationMs)
         } else {
             quoteCard.visibility = View.GONE
