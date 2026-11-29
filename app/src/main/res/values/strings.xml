@@ -134,7 +134,7 @@
     <string name="settings_keep_days_value">%1$d 天</string>
     <string name="settings_keep_forever">永久</string>
     <string name="settings_disclaimer">睡眠分析基于声音估算，不构成医疗建议。</string>
-    <string name="settings_version">梦话 1.5.8 · 本地版</string>
+    <string name="settings_version">梦话 1.5.9 · 本地版</string>
 
     <string name="dialog_sensitivity">选择灵敏度</string>
     <string name="dialog_keep_days">保留多久的录音</string>
