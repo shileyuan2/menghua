@@ -63,8 +63,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvScoreCaption: TextView
     private lateinit var tvPercentile: TextView
     private lateinit var tvStreak: TextView
-    private lateinit var tvHeadline1: TextView
-    private lateinit var tvHeadline2: TextView
+    private lateinit var tvHeadline: TextView
     private lateinit var tvIntro: TextView
     private lateinit var quoteCard: View
     private lateinit var tvQuoteTime: TextView
@@ -148,8 +147,7 @@ class MainActivity : AppCompatActivity() {
         tvScoreCaption = findViewById(R.id.tvScoreCaption)
         tvPercentile = findViewById(R.id.tvPercentile)
         tvStreak = findViewById(R.id.tvStreak)
-        tvHeadline1 = findViewById(R.id.tvHeadline1)
-        tvHeadline2 = findViewById(R.id.tvHeadline2)
+        tvHeadline = findViewById(R.id.tvHeadline)
         tvIntro = findViewById(R.id.tvIntro)
         quoteCard = findViewById(R.id.quoteCard)
         tvQuoteTime = findViewById(R.id.tvQuoteTime)
@@ -173,7 +171,7 @@ class MainActivity : AppCompatActivity() {
         tvDailyQuoteAuthor = findViewById(R.id.tvDailyQuoteAuthor)
 
         val openReportViews = listOf(
-            findViewById<View>(R.id.scoreBlock), tvHeadline1, tvHeadline2, tvIntro
+            findViewById<View>(R.id.scoreBlock), tvHeadline, tvIntro
         )
         openReportViews.forEach { it.setOnClickListener { openReport() } }
         quoteCard.setOnClickListener { toggleQuote() }
@@ -415,8 +413,7 @@ class MainActivity : AppCompatActivity() {
             tvScoreCaption.text = if (running) "正在记录第一夜" else "昨夜睡眠评分 / 100"
             tvPercentile.text = "等待第一夜"
             tvStreak.text = ""
-            tvHeadline1.text = "还没有"
-            tvHeadline2.text = "昨夜记录"
+            setHeadline("还没有 ", "昨夜记录")
             tvIntro.text = if (running) {
                 "正在记录第一夜，锁屏后录音与识别都会继续。"
             } else {
@@ -450,11 +447,9 @@ class MainActivity : AppCompatActivity() {
         val best = dreamEvents.maxByOrNull { it.peakDb }
 
         if (night.dreamCount > 0) {
-            tvHeadline1.text = "你昨晚说了"
-            tvHeadline2.text = "${night.dreamCount} 段梦话"
+            setHeadline("你昨晚说了 ", "${night.dreamCount} 段梦话")
         } else {
-            tvHeadline1.text = "你昨晚"
-            tvHeadline2.text = "一夜安静"
+            setHeadline("你昨晚 ", "一夜安静")
         }
 
         val whenText = best?.let { "最清晰的一段出现在 ${Fmt.time(night.startedAt + it.startMs)}。" }
@@ -476,6 +471,15 @@ class MainActivity : AppCompatActivity() {
         statDream.text = "${night.dreamCount} 段"
         statSnore.text = "${night.snoreMinutes} 分"
 
+    }
+
+    private fun setHeadline(first: String, second: String) {
+        val text = SpannableString(first + second)
+        text.setSpan(
+            ForegroundColorSpan(ContextCompat.getColor(this, R.color.primary)),
+            first.length, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        tvHeadline.text = text
     }
 
     private fun renderDailyQuote() {
