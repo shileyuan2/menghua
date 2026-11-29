@@ -43,12 +43,22 @@ data class SoundEvent(
     val durationMs: Long,
     val peakDb: Float,
     val filePath: String,
-    val peaks: String
+    val peaks: String,
+    val transcript: String = "",
+    val transcriptStatus: String = TranscriptStatus.NONE
 ) {
     fun peakValues(): FloatArray {
         if (peaks.isBlank()) return FloatArray(0)
         return peaks.split(",").mapNotNull { it.trim().toFloatOrNull() }.toFloatArray()
     }
+}
+
+object TranscriptStatus {
+    const val NONE = "NONE"
+    const val PENDING = "PENDING"
+    const val OK = "OK"
+    const val EMPTY = "EMPTY"
+    const val FAILED = "FAILED"
 }
 
 object SoundType {

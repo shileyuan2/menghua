@@ -20,6 +20,9 @@ class MenghuaApp : Application() {
         // 旧版本可能把同一夜拆成了多条，启动时合并一次；只动数据库记录，不动录音文件。
         Executors.newSingleThreadExecutor().execute {
             runCatching { RecordRepository.get(this).consolidateNights() }
+            if (!com.menghua.app.audio.RecordingState.isRunning) {
+                com.menghua.app.transcribe.OfflineTranscriberWorker.submit(this)
+            }
         }
     }
 }

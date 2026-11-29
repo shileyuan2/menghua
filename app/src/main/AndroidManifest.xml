@@ -17,6 +17,7 @@
         android:required="true" />
 
     <application
+        android:largeHeap="true"
         android:name=".MenghuaApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

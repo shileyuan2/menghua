@@ -52,6 +52,18 @@
                     android:textColor="@color/text_tertiary"
                     android:textSize="10sp" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnExport"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_chip"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/export_entry"
+                android:textColor="@color/primary"
+                android:textSize="12sp" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView

@@ -55,6 +55,30 @@
     <string name="history_report">查看这一夜报告 ›</string>
     <string name="history_score_unit">睡眠分</string>
     <string name="clips_night">%1$s · %2$s</string>
+
+    <string name="transcript_waiting">等待离线转写…</string>
+    <string name="transcript_pending">正在本机离线转写…</string>
+    <string name="transcript_failed">这段没转写成功</string>
+    <string name="transcript_empty">没有识别到普通话</string>
+    <string name="settings_offline_transcribe">离线普通话转写</string>
+    <string name="settings_offline_transcribe_tip">只在本机识别梦话，不上传音频；支持普通话，不识别陕西话</string>
+
+    <string name="export_entry">导出</string>
+    <string name="export_title">按日期打包录音</string>
+    <string name="export_all">导出全部保留期内的录音</string>
+    <string name="export_pick_range">选择日期范围</string>
+    <string name="export_empty">还没有可导出的录音</string>
+    <string name="export_empty_range">这个日期范围里没有录音</string>
+    <string name="export_cancelled">已取消导出</string>
+    <string name="export_running">正在打包录音</string>
+    <string name="export_preparing">正在准备文件…</string>
+    <string name="export_progress">已处理 %1$d / %2$d 个文件\n共 %3$d 夜，音频较多的夜晚需要多等一会儿</string>
+    <string name="export_failed">导出失败：%1$s</string>
+    <string name="export_done_title">打包完成</string>
+    <string name="export_done_message">已导出 %1$d 夜、%2$d 段录音。\nZIP 已保存到你刚才选择的位置，可直接复制到硬盘，也可以发送到网盘。</string>
+    <string name="export_share">发送到网盘 / 其他应用</string>
+    <string name="export_done_close">完成</string>
+    <string name="export_no_share_app">这台手机上找不到可以接收 ZIP 的应用</string>
     <string name="filter_all">全部</string>
     <string name="filter_dream">梦话</string>
     <string name="filter_snore">鼾声</string>
@@ -109,7 +133,7 @@
     <string name="settings_storage_used">已用空间</string>
     <string name="settings_privacy_row">音频保存位置</string>
     <string name="settings_privacy_value">仅本机</string>
-    <string name="settings_privacy_tip">所有录音、事件与报告都只保存在这台手机的私有目录，不会上传服务器，也不会分享给第三方。覆盖升级不会清空历史数据，启动时还会自动生成数据库快照；只有手动卸载 App 或点“清除全部记录”才会删除。</string>
+    <string name="settings_privacy_tip">所有录音、事件与报告都只保存在这台手机的私有目录，不会上传服务器，也不会分享给第三方。普通话转写使用随 APK 打包的离线模型，在本机完成，不联网。覆盖升级不会清空历史数据，启动时还会自动生成数据库快照；只有手动卸载 App 或点“清除全部记录”才会删除。</string>
     <string name="settings_clear">清除全部记录</string>
     <string name="settings_clear_confirm">确定删除本机全部录音与报告？此操作不可恢复。</string>
     <string name="settings_clear_done">已清除全部记录</string>

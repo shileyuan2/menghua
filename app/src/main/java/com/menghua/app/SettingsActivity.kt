@@ -21,6 +21,7 @@ import com.google.android.material.switchmaterial.SwitchMaterial
 import com.menghua.app.audio.AlarmScheduler
 import com.menghua.app.data.RecordRepository
 import com.menghua.app.power.ScreenLocker
+import com.menghua.app.transcribe.OfflineTranscriberWorker
 import com.menghua.app.update.ApkInstaller
 import com.menghua.app.update.GitHubReleases
 import com.menghua.app.update.UpdateChecker
@@ -45,6 +46,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var swAutoStart: SwitchMaterial
     private lateinit var swAutoStop: SwitchMaterial
     private lateinit var swAutoScreenOff: SwitchMaterial
+    private lateinit var swOfflineTranscribe: SwitchMaterial
     private lateinit var swAutoUpdate: SwitchMaterial
     private lateinit var rowStartTime: View
     private lateinit var rowStopTime: View
@@ -120,6 +122,13 @@ class SettingsActivity : AppCompatActivity() {
             if (checked && !ScreenLocker.isEnabled(this)) {
                 ScreenLocker.requestAdmin(this)
             }
+        }
+
+        swOfflineTranscribe = findViewById(R.id.swOfflineTranscribe)
+        swOfflineTranscribe.isChecked = Prefs.offlineTranscribe(this)
+        swOfflineTranscribe.setOnCheckedChangeListener { _, checked ->
+            Prefs.setOfflineTranscribe(this, checked)
+            if (checked) OfflineTranscriberWorker.submit(this)
         }
 
         swAutoUpdate.isChecked = Prefs.autoUpdate(this)

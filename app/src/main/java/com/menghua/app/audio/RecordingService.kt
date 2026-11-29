@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import com.menghua.app.data.RecordRepository
 import com.menghua.app.data.SleepScore
 import com.menghua.app.data.SoundType
+import com.menghua.app.transcribe.OfflineTranscriberWorker
 import com.menghua.app.util.Fmt
 import com.menghua.app.util.Notifications
 import com.menghua.app.util.Prefs
@@ -458,6 +459,8 @@ class RecordingService : Service() {
         }
 
         releaseWakeLock()
+        // 录音结束、数据落库后，再在本机排队做普通话转写；不联网、不上传。
+        OfflineTranscriberWorker.submit(this, nightId)
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 stopForeground(STOP_FOREGROUND_REMOVE)

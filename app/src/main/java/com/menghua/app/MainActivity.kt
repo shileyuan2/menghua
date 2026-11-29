@@ -27,7 +27,9 @@ import com.menghua.app.data.RecordRepository
 import com.menghua.app.data.SleepScore
 import com.menghua.app.data.SoundEvent
 import com.menghua.app.data.SoundType
+import com.menghua.app.data.TranscriptStatus
 import com.menghua.app.power.ScreenLocker
+import com.menghua.app.transcribe.OfflineTranscriberWorker
 import com.menghua.app.update.ApkInstaller
 import com.menghua.app.update.UpdateManager
 import com.menghua.app.util.Fmt
@@ -157,7 +159,10 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.registerReceiver(
                 this,
                 stateReceiver,
-                IntentFilter(RecordingService.ACTION_STATE),
+                IntentFilter().apply {
+                    addAction(RecordingService.ACTION_STATE)
+                    addAction(OfflineTranscriberWorker.ACTION_UPDATED)
+                },
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
             registered = true
@@ -391,7 +396,15 @@ class MainActivity : AppCompatActivity() {
             quoteCard.visibility = View.VISIBLE
             quoteEvent = best
             tvQuoteTime.text = "${Fmt.time(night.startedAt + best.startMs)} / 最清晰片段"
-            tvQuote.text = "昨夜最清晰的一段梦话录音，点开听听。"
+            tvQuote.text = when {
+                best.transcriptStatus == TranscriptStatus.OK && best.transcript.isNotBlank() ->
+                    "“${best.transcript}”"
+                best.transcriptStatus == TranscriptStatus.PENDING ->
+                    "正在本机离线转写这段梦话…"
+                best.transcriptStatus == TranscriptStatus.EMPTY ->
+                    "这段没有识别到普通话，点开可以听原声。"
+                else -> "昨夜最清晰的一段梦话录音，点开听听。"
+            }
             tvQuoteDur.text = Fmt.clock(best.durationMs)
         } else {
             quoteCard.visibility = View.GONE

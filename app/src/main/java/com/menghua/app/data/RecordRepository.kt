@@ -42,7 +42,9 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
                 duration_ms INTEGER NOT NULL,
                 peak_db REAL NOT NULL DEFAULT 0,
                 file_path TEXT NOT NULL DEFAULT '',
-                peaks TEXT NOT NULL DEFAULT ''
+                peaks TEXT NOT NULL DEFAULT '',
+                transcript TEXT NOT NULL DEFAULT '',
+                transcript_status TEXT NOT NULL DEFAULT 'NONE'
             )
             """.trimIndent()
         )
@@ -61,6 +63,11 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
             ensureColumn(db, "nights", "session_count", "INTEGER NOT NULL DEFAULT 1")
             db.execSQL("UPDATE nights SET recorded_ms=duration_ms WHERE recorded_ms=0")
         }
+        if (oldVersion < 4) {
+            // 4.0：纯离线普通话转写结果，只存本机数据库。
+            ensureColumn(db, "events", "transcript", "TEXT NOT NULL DEFAULT ''")
+            ensureColumn(db, "events", "transcript_status", "TEXT NOT NULL DEFAULT 'NONE'")
+        }
     }
 
     override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -78,7 +85,7 @@ class DbHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_V
 
     companion object {
         const val DB_NAME = "menghua.db"
-        const val DB_VERSION = 3
+        const val DB_VERSION = 4
     }
 }
 
@@ -272,27 +279,52 @@ class RecordRepository private constructor(context: Context) {
         helper.readableDatabase.query(
             "events", null, "night_id=?", arrayOf(nightId.toString()), null, null, "start_ms ASC", null
         ).use { c ->
-            while (c.moveToNext()) {
-                list.add(
-                    SoundEvent(
-                        id = c.getLong(c.getColumnIndexOrThrow("_id")),
-                        nightId = c.getLong(c.getColumnIndexOrThrow("night_id")),
-                        type = c.getString(c.getColumnIndexOrThrow("type")),
-                        startMs = c.getLong(c.getColumnIndexOrThrow("start_ms")),
-                        durationMs = c.getLong(c.getColumnIndexOrThrow("duration_ms")),
-                        peakDb = c.getFloat(c.getColumnIndexOrThrow("peak_db")),
-                        filePath = c.getString(c.getColumnIndexOrThrow("file_path")),
-                        peaks = c.getString(c.getColumnIndexOrThrow("peaks"))
-                    )
-                )
-            }
+            while (c.moveToNext()) list.add(readEvent(c))
         }
         return list
     }
 
+    /** 等待离线转写的梦话片段；进程被杀后 PENDING 也会重新排队。 */
+    fun pendingDreamEvents(nightId: Long? = null, limit: Int = 40): List<SoundEvent> {
+        val args = ArrayList<String>()
+        var where = "type=? AND transcript_status IN ('NONE','PENDING') AND file_path<>''"
+        args.add(SoundType.DREAM)
+        if (nightId != null) {
+            where += " AND night_id=?"
+            args.add(nightId.toString())
+        }
+        val list = ArrayList<SoundEvent>()
+        helper.readableDatabase.query(
+            "events", null, where, args.toTypedArray(), null, null, "start_ms ASC", limit.toString()
+        ).use { c ->
+            while (c.moveToNext()) list.add(readEvent(c))
+        }
+        return list
+    }
+
+    fun markTranscriptStatus(eventId: Long, status: String) {
+        helper.writableDatabase.update(
+            "events",
+            ContentValues().apply { put("transcript_status", status) },
+            "_id=?",
+            arrayOf(eventId.toString())
+        )
+    }
+
+    fun updateTranscript(eventId: Long, status: String, text: String) {
+        helper.writableDatabase.update(
+            "events",
+            ContentValues().apply {
+                put("transcript_status", status)
+                put("transcript", text)
+            },
+            "_id=?",
+            arrayOf(eventId.toString())
+        )
+    }
+
     /** 每夜的事件条数，用于历史列表。 */
-    fun eventCounts(): Map<Long, Int> {
-        val map = HashMap<Long, Int>()
+    fun eventCounts(): Map<Long, Int> {        val map = HashMap<Long, Int>()
         helper.readableDatabase.rawQuery(
             "SELECT night_id, COUNT(*) FROM events GROUP BY night_id", null
         ).use { c ->
@@ -450,6 +482,19 @@ class RecordRepository private constructor(context: Context) {
             part.trim().toIntOrNull()?.let { out.add(it) }
         }
     }
+
+    private fun readEvent(c: Cursor): SoundEvent = SoundEvent(
+        id = c.getLong(c.getColumnIndexOrThrow("_id")),
+        nightId = c.getLong(c.getColumnIndexOrThrow("night_id")),
+        type = c.getString(c.getColumnIndexOrThrow("type")),
+        startMs = c.getLong(c.getColumnIndexOrThrow("start_ms")),
+        durationMs = c.getLong(c.getColumnIndexOrThrow("duration_ms")),
+        peakDb = c.getFloat(c.getColumnIndexOrThrow("peak_db")),
+        filePath = c.getString(c.getColumnIndexOrThrow("file_path")),
+        peaks = c.getString(c.getColumnIndexOrThrow("peaks")),
+        transcript = c.getString(c.getColumnIndexOrThrow("transcript")),
+        transcriptStatus = c.getString(c.getColumnIndexOrThrow("transcript_status"))
+    )
 
     private fun readNight(c: Cursor): NightSession = NightSession(
         id = c.getLong(c.getColumnIndexOrThrow("_id")),
