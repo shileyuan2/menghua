@@ -1,0 +1,9 @@
+{
+  "versionCode": 24,
+  "versionName": "1.6.2",
+  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.6.2/menghua-v1.6.2.apk",
+  "sha256": "6332041b19d3ce8bb996d7fbfdce2796382f42d79dbf30edfa8e111dcf4e9190",
+  "size": 6412436,
+  "notes": "# 酣梦录 1.6.2\n\nversionCode: 24\n\n## 本次更新\n\n- 更新下载新增国内镜像线路：GitHub 直连、ghfast、gh-proxy、ghproxy.net 多路可选。\n- 自动模式会先并行测速，哪条快走哪条；下载失败、超时或校验不通过时自动换下一条，不用手动重试。\n- GitHub API 被拦截时，版本检查自动回退到仓库里的 update.json（jsDelivr / Raw 镜像），照样能查到新版本。\n- 设置页新增「更新线路」：自动测速择优 / 仅 GitHub 直连 / 仅国内镜像，并显示上次实际使用的线路。",
+  "mandatory": false
+}
