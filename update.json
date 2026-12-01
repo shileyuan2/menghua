@@ -1,9 +1,9 @@
 {
-  "versionCode": 26,
-  "versionName": "1.6.4",
-  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.6.4/menghua-v1.6.4.apk",
-  "sha256": "a6ddb59847ab78612e3440d2986d05d05d8b7744332a7b093cf363ef56d968d6",
-  "size": 6424308,
-  "notes": "# 酣梦录 1.6.4\n\nversionCode: 26\n\n## 本次更新\n\n- 首页「每晚一句」排版重做：诗句改为居中显示并自动缩放字号（16–28sp），超长句子不会再把下面的落款压住。\n- 落款（副句、寄语、作者）从原来浮在右下角改为排在诗句下方，二者不再重叠。\n- 诗句最多 4 行，行距收紧；落款各行限单行显示，避免换行挤在一起。",
+  "versionCode": 27,
+  "versionName": "1.6.5",
+  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.6.5/menghua-v1.6.5.apk",
+  "sha256": "1e4dbf1cc8d83ff3782fe0ee89be4b0ac9c54e51a5c3daac4f2db458077921d8",
+  "size": 6424708,
+  "notes": "# 酣梦录 1.6.5\n\nversionCode: 27\n\n## 本次更新\n\n- 修复「每晚一句」第二行诗句不显示的问题：诗句改为按内容高度自适应显示，不再被容器高度裁切。\n- 字号按句子长度自动分级（19–30sp），两句诗句都能完整显示，也不与下方落款重叠。\n- 去掉自适应字号属性带来的布局异常，诗句始终完整居中。",
   "mandatory": false
 }
