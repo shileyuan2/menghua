@@ -1,9 +1,9 @@
 {
-  "versionCode": 27,
-  "versionName": "1.6.5",
-  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.6.5/menghua-v1.6.5.apk",
-  "sha256": "1e4dbf1cc8d83ff3782fe0ee89be4b0ac9c54e51a5c3daac4f2db458077921d8",
-  "size": 6424708,
-  "notes": "# 酣梦录 1.6.5\n\nversionCode: 27\n\n## 本次更新\n\n- 修复「每晚一句」第二行诗句不显示的问题：诗句改为按内容高度自适应显示，不再被容器高度裁切。\n- 字号按句子长度自动分级（19–30sp），两句诗句都能完整显示，也不与下方落款重叠。\n- 去掉自适应字号属性带来的布局异常，诗句始终完整居中。",
+  "versionCode": 28,
+  "versionName": "1.7.0",
+  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.7.0/menghua-v1.7.0.apk",
+  "sha256": "04d80c7b98948afeab6524fd6ed058d475292f33ec50c107f13e3824835d9629",
+  "size": 6449696,
+  "notes": "# 酣梦录 1.7.0\n\nversionCode: 28\n\n## 本次更新\n\n- 接入 DeepSeek 大模型（自填 API Key）：夜间报告新增「AI 夜间小结」，把当晚梦话、鼾声、咳嗽、噪音和峰值时段写成一段人话小结。\n- 新增「今晚作息建议」与「近期趋势解读」：按最近 7–14 晚数据给具体建议，结果本地缓存，可重新生成。\n- 片段页长按梦话片段可「整理成梦境主题」，把文字归纳成一句话加关键词；文字发送前会明确提示，音频始终不上传。\n- 设置页新增「AI 助手」分区：API Key、模型（deepseek-chat / deepseek-reasoner）、连接测试、总开关。\n- 隐私默认：自动调用只上传统计数字（条数、分钟、时段、评分），不传音频、不传梦话原文。\n- Key 只保存在本机，不填也能正常录音和查看报告。",
   "mandatory": false
 }
