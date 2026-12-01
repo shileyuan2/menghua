@@ -1,9 +1,9 @@
 {
-  "versionCode": 25,
-  "versionName": "1.6.3",
-  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.6.3/menghua-v1.6.3.apk",
-  "sha256": "f644b3006bcd8cace35ea0b34c550fa2e21b299e6f0f5fee6a8b199acd21eb9d",
-  "size": 6424296,
-  "notes": "# 酣梦录 1.6.3\n\nversionCode: 25\n\n## 本次更新\n\n- 重写梦话识别算法：以前“不是鼾声不是咳嗽就算梦话”，所以风扇、空调、翻身、呼吸全被标成梦话；现在必须同时满足「有声带振动 + 有音节起伏 + 频谱像人声」才算梦话，否则归为噪音或鼾声。\n- 新增音高检测（80–300Hz 基频）、频谱质心与平坦度、音节调制速率、响度起伏和停顿结构等特征，能把稳态噪声和说话分开。\n- 鼾声判定改为看 40–120Hz 强周期 + 低频为主 + 有呼吸起伏，空调嗡声和纯低频噪声不再算鼾声。\n- 设置页新增「重新判定历史录音」：把已经录好的片段按新算法重新分析一遍，误标成梦话的噪音会改回正确类别，只改标签不动音频文件。",
+  "versionCode": 26,
+  "versionName": "1.6.4",
+  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.6.4/menghua-v1.6.4.apk",
+  "sha256": "a6ddb59847ab78612e3440d2986d05d05d8b7744332a7b093cf363ef56d968d6",
+  "size": 6424308,
+  "notes": "# 酣梦录 1.6.4\n\nversionCode: 26\n\n## 本次更新\n\n- 首页「每晚一句」排版重做：诗句改为居中显示并自动缩放字号（16–28sp），超长句子不会再把下面的落款压住。\n- 落款（副句、寄语、作者）从原来浮在右下角改为排在诗句下方，二者不再重叠。\n- 诗句最多 4 行，行距收紧；落款各行限单行显示，避免换行挤在一起。",
   "mandatory": false
 }
