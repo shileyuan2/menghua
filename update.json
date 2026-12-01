@@ -1,9 +1,9 @@
 {
-  "versionCode": 24,
-  "versionName": "1.6.2",
-  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.6.2/menghua-v1.6.2.apk",
-  "sha256": "6332041b19d3ce8bb996d7fbfdce2796382f42d79dbf30edfa8e111dcf4e9190",
-  "size": 6412436,
-  "notes": "# 酣梦录 1.6.2\n\nversionCode: 24\n\n## 本次更新\n\n- 更新下载新增国内镜像线路：GitHub 直连、ghfast、gh-proxy、ghproxy.net 多路可选。\n- 自动模式会先并行测速，哪条快走哪条；下载失败、超时或校验不通过时自动换下一条，不用手动重试。\n- GitHub API 被拦截时，版本检查自动回退到仓库里的 update.json（jsDelivr / Raw 镜像），照样能查到新版本。\n- 设置页新增「更新线路」：自动测速择优 / 仅 GitHub 直连 / 仅国内镜像，并显示上次实际使用的线路。",
+  "versionCode": 25,
+  "versionName": "1.6.3",
+  "apkUrl": "https://github.com/shileyuan2/menghua/releases/download/v1.6.3/menghua-v1.6.3.apk",
+  "sha256": "f644b3006bcd8cace35ea0b34c550fa2e21b299e6f0f5fee6a8b199acd21eb9d",
+  "size": 6424296,
+  "notes": "# 酣梦录 1.6.3\n\nversionCode: 25\n\n## 本次更新\n\n- 重写梦话识别算法：以前“不是鼾声不是咳嗽就算梦话”，所以风扇、空调、翻身、呼吸全被标成梦话；现在必须同时满足「有声带振动 + 有音节起伏 + 频谱像人声」才算梦话，否则归为噪音或鼾声。\n- 新增音高检测（80–300Hz 基频）、频谱质心与平坦度、音节调制速率、响度起伏和停顿结构等特征，能把稳态噪声和说话分开。\n- 鼾声判定改为看 40–120Hz 强周期 + 低频为主 + 有呼吸起伏，空调嗡声和纯低频噪声不再算鼾声。\n- 设置页新增「重新判定历史录音」：把已经录好的片段按新算法重新分析一遍，误标成梦话的噪音会改回正确类别，只改标签不动音频文件。",
   "mandatory": false
 }
